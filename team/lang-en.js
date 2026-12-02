@@ -108,7 +108,7 @@ ui:{
  noCash:"no cashier",
  rosterSub:"See the day, the week and the month. Check the schedule, then copy it and send it to the team.",
  tailNote:"A dashed bar is the end of a shift that started the day before.",
- chip24:"24 hours",
+ chip24:"24 hours", rvWorking:"On duty ({n})", rvOffToday:"Off this day", rvDone:"Shift ended", rvStarts:"Starts {t}", rvTail:"Continues yesterday's shift until {t}", rvTillOf:"{s} cashier", rvShiftCash:"Cashier of each shift", rvMin:"Fewest on duty: {n}", rvMinCap:"Fewest people on duty in each shift", rvCellCap:"Each cell: start time, then end time.", rvTapCell:"Tap a cell to change that day.", rvMonthCap:"The small number under each date is how many people work that day.", rvWorkOff:"{a} work days · {b} off", hcTitle:"Schedule check", hcCover:"Every hour is covered", hcTill:"A cashier for each shift", hcOff:"A day off for everyone", hcRest:"Enough rest between shifts", hcOk:"OK", hcBad:"{n} alerts",
  chipOff:"Days off",
  chipRest:"Rest",
  alertsWord:"Alerts",
