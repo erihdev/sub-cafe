@@ -308,6 +308,29 @@ main h2,main h3,main details,main section{scroll-margin-top:118px}
 .rs tr.rs-note{margin-top:-8px;border-top:0;border-top-left-radius:0;border-top-right-radius:0;padding-top:8px}
 .rs tr.rs-note td{font-weight:400;font-size:13px}
 }
+
+/* اتفاق الشركاء: بنود مطوية */
+details.rhow>summary{list-style:none;font-size:16px;color:var(--ink);display:flex;align-items:center;gap:8px}details.rhow>summary::-webkit-details-marker{display:none}
+details.rhow>summary::after,.rcard>summary::after{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-2px) rotate(45deg);margin-inline:auto 6px;transition:transform .15s}
+details.rhow[open]>summary::after,.rcard[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+details.rcard{padding:0;overflow:hidden}
+.rcard>summary{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;list-style:none;color:var(--ink);font-weight:400;min-height:56px}
+.rcard>summary::-webkit-details-marker{display:none}.rcard>summary::after{margin-top:9px}
+.rcard[open]>summary{background:var(--accent-soft)}
+.rsm{flex:1;min-width:0;display:grid;gap:5px}.rcard .rt{font-size:15.5px;font-weight:600}
+.rsb{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.rsb small{font-size:12.5px;color:var(--muted)}
+.rbody{display:grid;gap:8px;padding:12px 14px 14px;border-top:1px solid var(--line)}
+/* عرض القراءة: الخانة المقفلة سطر قيمة واضح تحت اسمها */
+label.f>input:disabled,label.f>select:disabled,label.f>textarea:disabled{padding:2px 0 5px;border-radius:0;border-bottom:1px dashed var(--line);font-size:15px;font-weight:600}
+select:disabled{appearance:none;-webkit-appearance:none;background-image:none}
+input:disabled::placeholder{color:var(--ink);opacity:.8}
+.fgs{align-items:start;grid-auto-rows:auto;row-gap:14px}
+.fgs>label.f{grid-row:span 3;grid-template-rows:subgrid;gap:3px}
+.fgs>label.f>small{font-size:11.5px;line-height:1.55}
+/* حذف شريك: في وضع التعديل فقط */
+.only-edit{display:none!important}body.editing .only-edit{display:inline-flex!important}
+/* أزرار وخانات تناسب الإصبع على الجوال */
+@media (pointer:coarse){button{min-height:40px}button.ghost{min-height:38px;padding:5px 12px;font-size:13px}input:not([type=checkbox]):not([type=radio]):not([type=file]),select{min-height:40px}.msearch input{min-height:0}.sact button{min-height:36px}.tl-hd{min-height:44px}.tl-strip:not(.sm) .tl-seg{height:40px}details.item:not(.mi):not(.rcard)>summary{padding:9px 0}}
 </style>
 
 <header class="top">
@@ -553,7 +576,7 @@ function partners(){const c=cfg(),m=money2(),mk=myKey();const pctSum=sum(P(),p=>
   <p class="sub" style="margin-top:6px">الملكية بين الشركاء حسب النسب أعلاه. عند توزيع أي ربح تُقتطع حصة صُب أولًا (${subSh()}٪) وتبقى احتياطيًّا ونموًّا للمحل، ويُوزَّع الباقي حسب الحصص: الشركاء بنسبهم، وصاحبة السجل ${holdPct()}٪.</p>
   <p class="sub" style="margin-top:6px">أي مصروف أو قرار بمبلغ يساوي الحد أو يزيد عليه لا يُعتمد حتى يوافق كل الشركاء هنا.</p>
   <div class="fgrid" style="margin-top:6px"><label class="f">مسؤول التجهيز (الوحيد الذي يسجّل السعر الفعلي)<select id="cf_ed" data-ped="1"><option value="">لم يُحدَّد</option>${P().map(p=>`<option value="${p.k}"${p.k===c.editor?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
-  <div class="row"><button class="soft" id="addPartner">+ أضف شريكًا</button>${P().length>1?P().map((p,i)=>`<button class="ghost" data-prm="${i}">احذف ${esc(p.name)}</button>`).join(''):''}</div></div></section>`;
+  <div class="row"><button class="soft" id="addPartner">+ أضف شريكًا</button>${P().length>1?P().map((p,i)=>`<button class="ghost only-edit" data-prm="${i}">احذف ${esc(p.name)}</button>`).join(''):''}</div></div></section>`;
   h+=`<section><h3>دفعات رأس المال إلى حساب المنشأة</h3><div class="panel"><div class="fgrid">
    <label class="f">الشريك<select id="f_cp">${P().map(p=>`<option value="${p.k}">${esc(p.name)}</option>`).join('')}</select></label>
    <label class="f">المبلغ<input id="f_ca" type="text" inputmode="decimal"></label><label class="f">التاريخ<input id="f_cd" type="date" value="${today()}"></label>
@@ -648,16 +671,16 @@ function rStatus(id){const ps=P(),{v}=rState(id);const okN=ps.filter(p=>v[p.k]&&
 function rules(){const ps=P(),mk=myKey();
   const S=RULES.map(r=>rStatus(r[0]));const nAll=S.filter(x=>x.all).length,nEd=S.filter(x=>x.edN).length;const mine=mk?RULES.filter(r=>!rState(r[0]).v[mk]).length:0;
   let h=`<section><h2>اتفاق الشركاء</h2><p class="sub">قبل توقيع عقد الشراكة نتفق هنا على ${RULES.length} قاعدة لإدارة المحل والمال بيننا. كل قاعدة جاءت من مشكلة تتكرر في الشراكات.</p></section>
-  ${contractDone()?finalContract():''}<section class="panel rhow"><h3>كيف يعمل؟</h3><ol>
+  ${contractDone()?finalContract():''}<details class="panel rhow" data-ro="how"${(ropen.how!=null?ropen.how:(!!mk&&mine===RULES.length))?' open':''}><summary>كيف يعمل؟</summary><ol>
    <li><b>اقرأ البند:</b> العنوان هو القاعدة، وتحته شرحها، و«تمنع هذه المشكلة» توضح لماذا نحتاجها.</li>
    <li><b>اختر رأيك في كل بند:</b> «✅ موافق» أو «✏️ أطلب تعديل» وتكتب التعديل الذي تريده. لا يُعتمد بند إلا بموافقة كل الشركاء.</li>
    <li><b>طلبات التعديل:</b> تظهر للجميع تحت البند. نتناقش في الدردشة، ثم تُكتب الصيغة النهائية في «الصيغة المتفق عليها» (من زر ✏️ تعديل في الأعلى).</li>
    <li><b>إذا تغيّرت الصيغة</b> تُلغى الموافقات السابقة على هذا البند، ويوافق الجميع من جديد على النص الجديد.</li>
-   <li><b>بعد اكتمال البنود</b> تُنقل إلى عقد الشراكة، ويراجع الصياغة القانونية محامٍ قبل التوقيع.</li></ol></section>
+   <li><b>بعد اكتمال البنود</b> تُنقل إلى عقد الشراكة، ويراجع الصياغة القانونية محامٍ قبل التوقيع.</li></ol></details>
   <section class="panel"><div class="row" style="justify-content:space-between;align-items:center"><b>التقدم</b><span class="num">${nAll} / ${RULES.length} بندًا وافق عليها الجميع</span></div><div class="bar" aria-label="نسبة الاتفاق"><i style="width:${Math.round(nAll/RULES.length*100)}%"></i></div>
    <ul class="rpp">${ps.map(p=>{const n=RULES.filter(r=>{const x=rState(r[0]).v[p.k];return x&&x.s==='ok';}).length,e=RULES.filter(r=>{const x=rState(r[0]).v[p.k];return x&&x.s==='edit';}).length;return `<li><span>${esc(p.name)}${p.k===mk?' (أنت)':''}</span><span class="bar"><i style="width:${Math.round(n/RULES.length*100)}%"></i></span><span class="num">${n}/${RULES.length}${e?` · ✏️${e}`:''}</span></li>`;}).join('')}</ul><p class="sub" style="margin:4px 0 0">البند يُحسب «متفقًا عليه» فقط إذا وافق عليه الشركاء الثلاثة.</p><div class="rstat">${tag(nAll+' متفق عليه من الجميع','good')}${nEd?tag(nEd+' فيه طلب تعديل','bad'):''}${mk?tag(mine?mine+' ينتظر رأيك':'أبديت رأيك في الكل',mine?'warn':'good'):''}</div>
    <div class="rfil" role="group" aria-label="تصفية البنود">${[['all','الكل'],['mine','ينتظر رأيي'],['edit','فيه تعديل'],['done','متفق عليه']].filter(f=>f[0]!=='mine'||mk).map(f=>`<button class="${RF===f[0]?'':'soft'}" data-rfil="${f[0]}">${f[1]}</button>`).join('')}</div></section>`+contractCard()+`<div class="list">`;
-  let shown=0;
+  let shown=0;const firstWait=mk?(RULES.find(r=>!rState(r[0]).v[mk])||[])[0]:null;
   RULES.forEach((r,i)=>{const {c,v}=rState(r[0]);const s=S[i];const me=mk?v[mk]:null;
    if(RF==='mine'&&me)return;if(RF==='edit'&&!s.edN)return;if(RF==='done'&&!s.all)return;shown++;
    const badge=s.all?tag('✓ اتفق الجميع','good'):s.edN?tag('فيه طلب تعديل','bad'):tag('ينتظر '+s.wait+' من '+ps.length,'warn');
@@ -668,13 +691,16 @@ function rules(){const ps=P(),mk=myKey();
      <button class="${me&&me.s==='edit'?'on ed':'soft'}" data-rvote="${r[0]}" data-s="edit" aria-pressed="${!!(me&&me.s==='edit')}">✏️ أطلب تعديل</button></div>`;
     if(redit[r[0]])act+=`<div class="redit"><label class="f">اكتب التعديل الذي تقترحه (مطلوب)<textarea id="re_${r[0]}" rows="3" placeholder="مثال: أقترح أن يكون الحد 5,000 ريال بدل 10,000">${esc(me&&me.s==='edit'?me.text:'')}</textarea></label><div class="row"><button data-rsend="${r[0]}">إرسال طلب التعديل</button><button class="ghost" data-rcancel="${r[0]}">إلغاء</button></div></div>`;
     else if(!me)act+=`<small class="rhint">اختر «موافق» أو «أطلب تعديل».</small>`;}
-   h+=`<article class="item rcard ${s.all?'r-all':s.edN?'r-ed':''}" id="rule_${r[0]}"><div class="rtop"><span class="rno num">${i+1}</span>${badge}</div>
-    <h3 class="rt">${esc(r[1])}</h3><p class="rx">${esc(r[2])}</p>${r[3]?`<p class="rwhy"><b>تمنع هذه المشكلة:</b> ${esc(r[3])}</p>`:''}
+   const open=ropen[r[0]]!=null?ropen[r[0]]:(r[0]===firstWait||!!redit[r[0]]);
+   h+=`<details class="item rcard ${s.all?'r-all':s.edN?'r-ed':''}" id="rule_${r[0]}" data-ro="${r[0]}"${open?' open':''}><summary><span class="rno num">${i+1}</span><span class="rsm"><b class="rt">${esc(r[1])}</b><span class="rsb">${badge}${mk?`<small>${!me?'⏳ ينتظر رأيك':me.s==='ok'?'رأيك: ✅ موافق':'رأيك: ✏️ طلبت تعديلًا'}</small>`:''}</span></span></summary><div class="rbody">
+    <p class="rx">${esc(r[2])}</p>${r[3]?`<p class="rwhy"><b>تمنع هذه المشكلة:</b> ${esc(r[3])}</p>`:''}
     <label class="ragreed"><b>الصيغة المتفق عليها</b><textarea id="rn_${r[0]}" data-rnote="${r[0]}" rows="2" placeholder="تُكتب هنا بعد الاتفاق، من زر «تعديل» في الأعلى">${esc(c.note)}</textarea></label>
-    <ul class="rpl">${plist}</ul>${act}</article>`;});
+    <ul class="rpl">${plist}</ul>${act}</div></details>`;});
   if(!shown)h+=`<p class="sub">لا توجد بنود في هذا التصنيف.</p>`;
   return h+`</div>`+signCard()+`${mk?'':'<div class="note warn"><b>لا تستطيع إبداء رأيك بعد</b>اربط اسمك في «الشركاء ورأس المال» بزر «هذا أنا» حتى تظهر أزرارك.</div>'}`;}
-const redit={};
+const redit={},ropen={};
+/* فتح البند وطيّه بيد المستخدم فقط يُحفظ؛ الفتح التلقائي لأول بند ينتظر الرأي لا يُحفظ */
+document.addEventListener('click',e=>{const sm=e.target.closest('details[data-ro]>summary');if(sm){const d=sm.parentElement;ropen[d.dataset.ro]=!d.open;}});
 async function rSet(id,k,choice,text){const c=st.chk['r_'+id]||{};const ok=Object.assign({},c.ok||{}),edit=Object.assign({},c.edit||{});delete ok[k];delete edit[k];
   if(choice==='ok')ok[k]=Date.now();else if(choice==='edit')edit[k]={text,ts:Date.now()};
   const t=(RULES.find(r=>r[0]===id)||[])[1];
@@ -798,7 +824,7 @@ function calc(){const c=st.calc||{};const br=budCalc();const mo=br.b.monthly;con
   const v=k=>{const x=CALC.find(z=>z[0]===k);return c[k]!=null&&c[k]!==''?+c[k]:x[2];};
   const cap=v('capital');const rev=v('ticket')/1.15*v('orders')*v('days');const gp=rev*(1-v('cogs')/100);const fixed=v('rent')+v('staff')+v('other');const net=gp-fixed;
   const be=fixed/((v('ticket')/1.15)*(1-v('cogs')/100)*v('days'));const pay=net>0&&cap?cap/net:null;
-  let h=`<section><h2>دراسة الجدوى</h2><p class="sub">غيّروا أي رقم وتتغير النتيجة للجميع. الأسعار تُدخل شاملة الضريبة والحساب يخرجها.</p><div class="panel"><div class="fgrid">${CALC.map(x=>`<label class="f">${esc(x[1])}<input id="cc_${x[0]}" data-calc="${x[0]}" type="text" inputmode="decimal" value="${esc(c[x[0]]!=null?c[x[0]]:'')}" placeholder="${money(x[2])}">${x[3]?`<small>${esc(x[3])}</small>`:''}</label>`).join('')}</div></div></section>`;
+  let h=`<section><h2>دراسة الجدوى</h2><p class="sub">غيّروا أي رقم وتتغير النتيجة للجميع. الأسعار تُدخل شاملة الضريبة والحساب يخرجها.</p><div class="panel"><div class="fgrid fgs">${CALC.map(x=>`<label class="f"><span>${esc(x[1])}</span><input id="cc_${x[0]}" data-calc="${x[0]}" type="text" inputmode="decimal" value="${esc(c[x[0]]!=null?c[x[0]]:'')}" placeholder="${money(x[2])}">${x[3]?`<small>${esc(x[3])}</small>`:''}</label>`).join('')}</div></div></section>`;
   h+=tiles([[nb(rev),'الإيراد الشهري قبل الضريبة'],[nb(gp),'الربح بعد المواد'],[nb(fixed),'المصاريف الثابتة'],[nb(net),'صافي الربح الشهري',net>0?'good':'bad'],[`<span class="num">${isFinite(be)?Math.ceil(be):'—'}</span>`,'طلبات يوميًّا للتعادل',v('orders')<be?'bad':'good'],[pay?`<span class="num">${pay.toFixed(1)}</span> شهر`:'—','استرداد رأس المال']]);
   h+=`<div class="tw rs"><table><thead><tr><th>الطلبات يوميًّا</th><th>الإيراد الشهري</th><th>صافي الربح</th><th>حصة صُب (تبقى في المحل)</th><th>نصيب كل شريك</th></tr></thead><tbody>${[0.6,0.8,1,1.2,1.5].map(f=>{const o=Math.round(v('orders')*f);const r=v('ticket')/1.15*o*v('days');const n=r*(1-v('cogs')/100)-fixed;
    return `<tr${f===1?' style="font-weight:600"':''}><td class="num">${o}</td><td>${nb(r)}</td><td>${nb(n)}</td><td>${nb(Math.max(n,0)*subSh()/100)}</td><td>${P().map(p=>`${esc(p.name)}: ${nb(Math.max(n,0)*(1-subSh()/100)*profitPct(p)/100)}`).join('<br>')}${holdPct()?`<br>صاحبة السجل: ${nb(Math.max(n,0)*(1-subSh()/100)*holdPct()/100)}`:''}</td></tr>`;}).join('')}</tbody></table></div>`;
@@ -1024,6 +1050,7 @@ function editBar(){const k=cur();const el=$('#editbar');if(!el)return;const has=
   if(!has||!db){el.innerHTML='';return;}
   el.innerHTML=gEdit?`<div class="ebar on"><span>وضع التعديل${buf.size?` · <b class="num">${buf.size}</b> تغيير لم يُحفظ`:''}</span><span class="row"><button id="gSave"${buf.size?'':' disabled'}>حفظ</button><button class="soft" id="gCancel">إلغاء</button></span></div>`
    :'';
+  document.body.classList.toggle('editing',!!gEdit);
   if(gEdit){const o=document.querySelector('#main #gEdit');if(o)o.remove();}
   if(!gEdit){const sa=document.querySelector('#main .sact');if(sa&&!sa.querySelector('#gEdit'))sa.insertAdjacentHTML('beforeend','<button class="soft" id="gEdit" title="الخانات مقفلة للقراءة. اضغط للتعديل">✎ تعديل</button>');}
   document.querySelectorAll(EDIT_ATTRS.map(a=>`[data-${a}]`).join(',')).forEach(x=>{if(x.id&&x.id.startsWith('f_'))return;x.disabled=!gEdit||(x.dataset.iu==='actual'&&x.dataset.lock==='1');});}
