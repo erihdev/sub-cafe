@@ -275,7 +275,7 @@ ui:{
  attAlready:"مسجّل من قبل.",
  attToday:"حضور اليوم",
  attNone:"لم يسجّل",
- attLate:"متأخر {n} د",
+ attLate:"متأخر {n} د", attLateH:"متأخر {n} ساعة", bt_day:"اليوم", bt_money:"المال", bt_team:"الفريق", bt_set:"الإعدادات", bt_all:"الكل",
  attNoLink:"غير مربوط بحساب",
  attInW:"الحضور",
  attOutW:"الانصراف",

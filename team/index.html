@@ -501,6 +501,11 @@ nav button{font-size:11px}
 .mv .dots{flex:1;min-width:14px;border-bottom:1.5px dotted var(--line);transform:translateY(-4px)}
 .mpr{flex:none;white-space:nowrap;color:var(--accent);font-size:12.5px;font-weight:600}
 .mpr b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.mv .mpr b{font-size:15.5px}
+.seg.rv.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:20px;gap:2px}
+.seg.rv.grid4 button{font-size:13.5px;padding:6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg.rv.btabs button{font-size:13.5px;padding:8px 2px;white-space:nowrap}
+.seg.rv.btabs button i{font-style:normal;font-size:11.5px;font-weight:700;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 6px;margin-inline-start:2px}
+.seg.rv.btabs button[aria-pressed="true"] i{background:var(--accent-ink);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1156,13 +1161,15 @@ function vCoffee(){
 }
 function vSub(){
   const ul=a=>`<ul class="plain" style="margin-top:0">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  const hasMenu=!!S.pin&&col('menu').some(m=>m.name), sv=!hasMenu?'about':(S.sv==='all'||DEMO.on)?'all':S.sv==='about'?'about':'menu';
   return `<div class="rvhead"><h1>${t('aboutTitle')}</h1>${tourBtn('info')}${helpBtn()}</div>${helpBox(t('aboutSub'))}
-   ${S.pin?menuCard():''}
+   ${hasMenu&&sv!=='all'?`<div class="seg rv">${[['menu','menuTitle'],['about','aboutTitle']].map(x=>`<button data-sv="${x[0]}" aria-pressed="${sv===x[0]}">${t(x[1])}</button>`).join('')}</div>`:''}
+   ${sv!=='about'?menuCard():''}${sv==='menu'?'':`
    <div class="card"><h3>${t('cups')}</h3><div class="cupsv ${UI.anim?'anim':''}">${L.ui.cupRows.map((r,i)=>{ const oz=parseFloat(r[0])||8; return `<div class="cupv" style="--i:${i}"><span class="cup" style="width:${(20+oz*2.4).toFixed(0)}px;height:${(24+oz*3.2).toFixed(0)}px"></span><b>${r[0]}</b><small>${r[1]}</small></div>`; }).join('')}</div></div>
    <details class="fold"><summary>${ic('store')}<b>${t('cafe')}</b></summary>${ul(L.ui.cafeItems)}</details>
    <details class="fold"><summary>${ic('cup')}<b>${t('bar')}</b></summary>${ul(L.ui.barItems)}</details>
    <details class="fold"><summary>${ic('palette')}<b>${t('look')}</b></summary>${ul(L.ui.lookItems)}</details>
-   <details class="fold"><summary>${ic('phone')}<b>${t('thisApp')}</b></summary><p>${t('appNote')}</p>${S.pin?`<button class="btn ghost" id="logoutBtn">${t('logout')}</button>`:''}<button class="btn ghost" id="wipe">${t('wipe')}</button></details>`;
+   <details class="fold"><summary>${ic('phone')}<b>${t('thisApp')}</b></summary><p>${t('appNote')}</p>${S.pin?`<button class="btn ghost" id="logoutBtn">${t('logout')}</button>`:''}<button class="btn ghost" id="wipe">${t('wipe')}</button></details>`}`;
 }
 
 /* ---------- المستودع: الأصناف، الاستلام بتوقيع، الصرف، الجرد، طلب الشراء، السجل ---------- */
@@ -1186,7 +1193,7 @@ function vStore(){
   const tabs=[['items','stItems'],['in','stIn'],['out','stOut'],['count','stCount'],['po','stPo'],['log','stLog'],['sup','stSup']];
   if(!tabs.some(x=>x[0]===ST.tab)) ST.tab='items';
   let h=`<div class="rvhead"><h1>${t('storeTitle')}</h1>${lows.length?`<span class="tag dk">${t('low')} ${lows.length}</span>`:''}${tourBtn('store')}</div>
-   <div class="seg rv sc">${tabs.map(x=>`<button data-stt="${x[0]}" aria-pressed="${ST.tab===x[0]}">${t(x[1])}</button>`).join('')}</div>`;
+   <div class="seg rv grid4">${tabs.map(x=>`<button data-stt="${x[0]}" aria-pressed="${ST.tab===x[0]}">${t(x[1])}</button>`).join('')}</div>`;
   if(ST.tab==='items'){
     h+=`<div class="card">${items.length?items.map(i=>{ const mn=+i.min||0, q=+i.qty||0; const pk=hasPack(i); if(isBoss()&&ST.edit===i.id) return `<div class="srow"><div class="stack" style="grid-column:1/-1">
       <input class="txt" id="seName" maxlength="40" value="${esc(i.name||'')}" aria-label="${t('itemName')}">
@@ -1243,7 +1250,7 @@ function safeCard(){ const unc=col('op_drawer').filter(d=>!d.recv).sort((a,b)=>(
    <div class="sgrid two"><div class="${old>=10?'bad':''}"><b>${f2(bal)}</b><small>${t('safeNow')}${held.length?' · '+t('safeSince',{n:old}):''}</small></div><div><b>${unc.length}</b><small>${t('safeUnc')}</small></div></div>
    ${unc.map(d=>`<div class="mrow2"><div class="hd2">${ic(PIC[d.shift]||'sun')}<b>${shName(d.shift)} · ${dfmt(d.date,{day:'numeric',month:'short'})}</b><span class="tag">${f2(takeOf(d))}</span></div><small class="note">${t('safeCounted',{n:esc(d.from||'')})}: ${f2(+d.cash||0)} · ${t('floatStays',{a:f2(FLOAT)})}</small><div class="row"><input class="txt" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" data-dcash="${esc(d.id)}" value="${f2(takeOf(d))}" style="flex:1 1 110px"><button class="btn" data-dcol="${esc(d.id)}" style="flex:2 1 150px">${t('safeCollect')}</button></div></div>`).join('')}
    ${isPartner()&&bal>0?`<button class="btn" id="safeTake" style="margin-top:10px">${t('safeTake',{a:f2(bal)})}</button>`:''}
-   ${hs.map(h=>`<div class="mrow2"><div class="hd2"><b>${t('safeTook',{n:esc(h.byName||''),a:f2(+h.amount||0)})}</b><span class="tag ${h.dep?'ok':''}">${t(h.dep?'safeDepWord':'safeNoDep')}</span></div><small class="note">${dtime(h.ts)}${h.gave?' · '+t('safeGaveBy',{n:esc(h.gave.name||'')}):''}${h.dep?' · '+t('safeDepDone',{a:f2(+h.dep.amount||0),d:esc(h.dep.date||'')}):''}</small>
+   ${hs.map(h=>`<div class="mrow2"><div class="hd2"><b>${t('safeTook',{n:esc(h.byName||''),a:f2(+h.amount||0)})}</b><span class="tag ${h.dep?'ok':''}">${t(h.dep?'safeDepWord':'safeNoDep')}</span></div><small class="note">${dtime(h.ts)}${h.gave?' · '+t('safeGaveBy',{n:esc(h.gave.name||'')}):''}${h.dep?' · '+t('safeDepDone',{a:f2(+h.dep.amount||0),d:h.dep.date?dfmt(h.dep.date,{day:'numeric',month:'short',year:'numeric'}):''}):''}</small>
      <div class="hd2">${!h.gave&&role()==='ops'?`<button class="mini" data-sgave="${esc(h.id)}">${t('safeGave')}</button>`:''}${h.dep&&h.dep.pic?`<button class="mini" data-spic="${esc(h.id)}">${t('picDep')}</button>`:''}${!h.dep&&isPartner()?`<button class="mini" data-sdep="${esc(h.id)}">${t('safeDep')}</button>`:''}</div>
      ${ADM.pics['d_'+h.id]?`<div class="cpics"><img src="${ADM.pics['d_'+h.id]}" alt="${t('picDep')}"></div>`:''}
      ${ADM.dep===h.id&&!h.dep?`<div class="stack"><div class="row"><input class="txt" id="dpAmt" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" value="${f2(+h.amount||0)}"><input class="txt" id="dpDate" type="date" value="${today()}"></div><div class="pics one">${picBox('dep')}</div><button class="btn" id="dpGo" data-id="${esc(h.id)}">${t('safeDepSave')}</button></div>`:''}</div>`).join('')}
@@ -1256,27 +1263,31 @@ function vBoard(){
   const cl=col('op_close').sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,12), tr=col('op_train'), nSk=IDS.reduce((n,_,i)=>n+L.stages[i].practice.length,0);
   const sh=c=>(L.shifts.find(x=>x[0]===c)||['',''])[1];
   const sb=SUMV.date||bizToday(), SM=daySum(sb), SD=NET.docs['op_shift/'+bizToday()]||{}, bt=bizToday(), d0b=D0(bt).getTime(), work=S.roster.staff.map(p=>({p:p,st:startOn(p,bt)})).filter(z=>z.st!=null).sort((a,b)=>a.st-b.st);
+  const BT=['day','money','team','set','all'], btab=DEMO.on?'all':BT.includes(S.bt)?S.bt:'day', on=k=>btab==='all'||btab===k, nWait=col('op_req').filter(x=>!x.st).length+col('op_issue').filter(x=>x.st!=='closed').length;
   let h=`<button class="back" data-go="home"><span class="arr">‹</span> ${t('allStages')}</button><div class="rvhead"><h1>${t('adminTitle')}</h1>${tourBtn('board')}</div>
-   <div class="card"><div class="hd2 sumh"><button class="rvb" data-snav="-1" aria-label="‹"><span class="arr">‹</span></button><h3>${t('sumTitle')} · ${dfmt(sb,{weekday:'short',day:'numeric',month:'short'})}</h3><button class="rvb" data-snav="1" aria-label="›" ${sb>=bizToday()?'disabled':''}><span class="arr">›</span></button></div>
+   <div class="seg rv btabs">${BT.map(k=>`<button data-bt="${k}" aria-pressed="${btab===k}">${t('bt_'+k)}${k==='day'&&nWait?` <i>${nWait}</i>`:''}</button>`).join('')}</div>`;
+  if(on('day')) h+=`<div class="card"><div class="hd2 sumh"><button class="rvb" data-snav="-1" aria-label="‹"><span class="arr">‹</span></button><h3>${t('sumTitle')} · ${dfmt(sb,{weekday:'short',day:'numeric',month:'short'})}</h3><button class="rvb" data-snav="1" aria-label="›" ${sb>=bizToday()?'disabled':''}><span class="arr">›</span></button></div>
     <div class="sgrid"><div><b>${f2(SM.sales)}</b><small>${t('sumSales')}</small></div><div class="${SM.diff>=0.01?'bad':''}"><b>${f2(SM.diff)}</b><small>${t('sumDiff')}</small></div><div><b>${f2(safeBal())}</b><small>${t('safeNow')}</small></div></div>
     ${SM.rows.map(r=>`<div class="mrow2"><div class="hd2">${ic(PIC[r.k])}<b>${L.shifts[r.ti][1]}${r.c?' · '+esc(r.c.name||r.c.cashier||''):''}</b>${r.c?`<span class="tag ${(+r.c.diff||0)>=0.01?'dk':'ok'}">${(+r.c.diff||0)>=0.01?f2(+r.c.diff):t('matches')}</span>`:`<span class="tag">${t(r.ended?'notSent':'sumNotYet')}</span>`}</div>${r.c?`<small class="note">${t('sumSales')} ${f2(+r.c.sales||0)} · ${t('tMada')} ${f2(num(r.c.madaS))} · ${t('tVisa')} ${f2(num(r.c.visaS))} · ${t('tCash')} ${f2(num(r.c.cashS))}</small>${rsnOf(r.c)?`<small>${esc(rsnOf(r.c))}</small>`:''}`:''}${r.refs.map(x=>`<div class="hd2 petr"><small class="note">${t('refWord')}: ${f2(+x.amount||0)} · ${payName(x.pay)} · ${esc(x.name||'')} · ${hhmm(x.ts)}</small>${x.pic?`<button class="mini" data-rpic="${esc(x.id)}">${t('picRef')}</button>`:''}<button class="mini" data-rdel="${esc(x.id)}">${t('remove')}</button></div>${ADM.pics['r_'+x.id]?`<div class="cpics"><img src="${ADM.pics['r_'+x.id]}" alt="${t('picRef')}"></div>`:''}`).join('')}${r.dr?`<small class="note">${r.dr.recv?t('safeCollected',{n:esc(r.dr.recv.name||''),a:f2(+r.dr.recv.cash||0)})+(Math.abs(handDiff(r.dr))>=0.01?' · '+t('collDiff')+' '+f2(handDiff(r.dr)):''):t('safeNotColl',{a:f2(takeOf(r.dr))})}</small>`:''}</div>`).join('')}
     ${SM.waste.length?`<small class="note">${t('wasteWord')}: ${SM.waste.map(m=>(m.lines||[]).map(l=>esc(l.name)+' '+qtxt(l,l.qty)).join('، ')+' ('+esc(whyTxt(m.why))+')').join(' · ')}</small>`:''}
-    <div class="hd2" style="margin-top:8px"><button class="mini" data-pdf="sum:${sb}">${t('pdfBtn')}</button></div></div>
-   ${safeCard()}
-   ${reqBoard()}${issBoard()}
+    <div class="hd2" style="margin-top:8px"><button class="mini" data-pdf="sum:${sb}">${t('pdfBtn')}</button></div></div>`;
+  if(on('money')) h+=safeCard();
+  if(on('day')) h+=`${reqBoard()}${issBoard()}
    <div class="card"><h3>${t('attToday')}</h3>${work.length?work.map(z=>{ const zk=keyOf(z.p), a=zk?NET.docs['op_att/'+bt+'_'+zk]:null, late=a&&a.in?Math.round((a.in-(d0b+z.st*1800000))/60000):0;
-      return `<div class="trow">${av(z.p)}<b>${esc(z.p.n)}</b><small>${fmtT(z.st,true)}</small>${!zk?`<span class="tag">${t('attNoLink')}</span>`:a&&a.in?`<span class="tag ${late>5?'dk':'ok'}">${hhmm(a.in)}${a.out?' – '+hhmm(a.out)+' · '+hm(attMins(a)):''}${late>5?' · '+t('attLate',{n:late}):''}</span>`:`<span class="tag">${t('attNone')}</span>`}</div>`; }).join(''):`<p style="margin-top:8px">${t('nothingYet')}</p>`}</div>
-   ${(()=>{ const ym=sb.slice(0,7), M=monthAtt(ym), fg=col('op_att').filter(a=>a.in&&!a.out&&Date.now()-a.in>12*3600000).sort((a,b)=>(b.in||0)-(a.in||0)).slice(0,8);
+      return `<div class="trow">${av(z.p)}<b>${esc(z.p.n)}</b><small>${fmtT(z.st,true)}</small>${!zk?`<span class="tag">${t('attNoLink')}</span>`:a&&a.in?`<span class="tag ${late>5?'dk':'ok'}">${hhmm(a.in)}${a.out?' – '+hhmm(a.out)+' · '+hm(attMins(a)):''}${late>5?' · '+(late<60?t('attLate',{n:late}):t('attLateH',{n:hm(late)})):''}</span>`:`<span class="tag">${t('attNone')}</span>`}</div>`; }).join(''):`<p style="margin-top:8px">${t('nothingYet')}</p>`}</div>`;
+  if(on('team')) h+=`${(()=>{ const ym=sb.slice(0,7), M=monthAtt(ym), fg=col('op_att').filter(a=>a.in&&!a.out&&Date.now()-a.in>12*3600000).sort((a,b)=>(b.in||0)-(a.in||0)).slice(0,8);
       return `<div class="card"><div class="hd2 sumh"><h3 style="text-align:start">${t('attMonth')} · ${dfmt(ym+'-01',{month:'long',year:'numeric'})}</h3><button class="mini" data-pdf="att:${ym}">${t('pdfBtn')}</button></div>
        ${M.length?M.map(r=>`<div class="trow"><b>${esc(r.name)}</b><small>${t('attDaysN',{n:r.days})}${r.open?' · '+t('attOpenN',{n:r.open}):''}</small><span class="tag" dir="ltr">${hm(r.mins)}</span></div>`).join(''):`<p style="margin-top:8px">${t('nothingYet')}</p>`}
-       ${fg.length?`<p class="lbl" style="margin-top:12px">${t('attForgot')}</p>`+fg.map(a=>`<div class="mrow2"><div class="hd2"><b>${esc(a.name||'')}</b><span class="tag">${dfmt(a.date,{day:'numeric',month:'short'})} · ${hhmm(a.in)}</span></div><div class="row"><input class="txt" type="time" data-afixt="${esc(a.id)}" style="flex:1 1 110px"><button class="btn ghost" data-afix="${esc(a.id)}" style="flex:2 1 150px">${t('attFix')}</button></div></div>`).join(''):''}</div>`; })()}
-   ${attAdmin()}
-   ${sdocBoard()}
-   <div class="card"><h3>${t('lastCloses')}</h3>${cl.length?cl.map(c=>`<div class="mrow2"><div class="hd2"><b>${esc(c.date||'')} · ${sh(c.shift)}</b><span class="tag ${(+c.diff||0)>=0.01?'dk':'ok'}">${(+c.diff||0)>=0.01?f2(+c.diff):t('matches')}</span></div><small class="note">${esc(c.name||c.cashier||'')} · ${t('tTotalSales')}: ${f2(+c.sales||0)}${(c.reasons&&c.reasons.length?reasonText(c.reasons):c.note)?' · '+esc(c.reasons&&c.reasons.length?reasonText(c.reasons):c.note):''}</small>
+       ${fg.length?`<p class="lbl" style="margin-top:12px">${t('attForgot')}</p>`+fg.map(a=>`<div class="mrow2"><div class="hd2"><b>${esc(a.name||'')}</b><span class="tag">${dfmt(a.date,{day:'numeric',month:'short'})} · ${hhmm(a.in)}</span></div><div class="row"><input class="txt" type="time" data-afixt="${esc(a.id)}" style="flex:1 1 110px"><button class="btn ghost" data-afix="${esc(a.id)}" style="flex:2 1 150px">${t('attFix')}</button></div></div>`).join(''):''}</div>`; })()}`;
+  if(on('set')) h+=attAdmin();
+  if(on('team')) h+=sdocBoard();
+  if(on('money')) h+=`<div class="card"><h3>${t('lastCloses')}</h3>${cl.length?cl.map(c=>`<div class="mrow2"><div class="hd2"><b>${c.date?dfmt(c.date,{weekday:'short',day:'numeric',month:'short'}):''} · ${sh(c.shift)}</b><span class="tag ${(+c.diff||0)>=0.01?'dk':'ok'}">${(+c.diff||0)>=0.01?f2(+c.diff):t('matches')}</span></div><small class="note">${esc(c.name||c.cashier||'')} · ${t('tTotalSales')}: ${f2(+c.sales||0)}${(c.reasons&&c.reasons.length?reasonText(c.reasons):c.note)?' · '+esc(c.reasons&&c.reasons.length?reasonText(c.reasons):c.note):''}</small>
       ${isPartner()?`<div class="hd2"><button class="mini" data-cdel="${esc(c.id)}">${t('remove')}</button></div>`:''}${c.pics?`<div class="hd2"><button class="mini" data-cpic="${esc(c.id)}">${t('showPics')}</button></div>${ADM.pics[c.id]?`<div class="cpics">${['mada','pos'].map(k=>ADM.pics[c.id][k]?`<img src="${ADM.pics[c.id][k]}" alt="${t(k==='mada'?'picMada':'picPos')}">`:'').join('')}</div>`:''}`:''}</div>`).join(''):`<p style="margin-top:8px">${t('nothingYet')}</p>`}</div>
-   <div class="card"><h3>${t('todayLists')}</h3>${L.shifts.map(x=>`<div class="mrow2"><div class="hd2">${ic(PIC[x[0]])}<b>${x[1]}</b></div><small class="note">${['start','end'].map(k=>t(k==='start'?'startList':'endList')+' '+L.daily[k].filter((_,z)=>SD[x[0]+'.'+k+'.'+z]).length+'/'+L.daily[k].length).join(' · ')}</small></div>`).join('')}<div class="mrow2"><div class="hd2">${ic('cal')}<b>${t('onceList')}</b><span class="tag">${L.daily.once.filter((_,z)=>SD['once.'+z]).length}/${L.daily.once.length}</span></div></div></div>
-   <div class="card"><h3>${t('trainProg')}</h3>${tr.length?tr.map(d=>`<div class="mrow"><b>${esc(d.name||'')}</b><span class="mbar"><i style="width:${(Object.keys(d.checks||{}).length/nSk*100).toFixed(0)}%"></i></span><small dir="ltr">${Object.keys(d.checks||{}).length}/${nSk}</small></div>`).join(''):`<p style="margin-top:8px">${t('nothingYet')}</p>`}</div>`;
-  if(isPartner()){ if(!ADM.staff) admLoad();
+`;
+  if(on('day')) h+=`<div class="card"><h3>${t('todayLists')}</h3>${L.shifts.map(x=>`<div class="mrow2"><div class="hd2">${ic(PIC[x[0]])}<b>${x[1]}</b></div><small class="note">${['start','end'].map(k=>t(k==='start'?'startList':'endList')+' '+L.daily[k].filter((_,z)=>SD[x[0]+'.'+k+'.'+z]).length+'/'+L.daily[k].length).join(' · ')}</small></div>`).join('')}<div class="mrow2"><div class="hd2">${ic('cal')}<b>${t('onceList')}</b><span class="tag">${L.daily.once.filter((_,z)=>SD['once.'+z]).length}/${L.daily.once.length}</span></div></div></div>
+`;
+  if(on('team')) h+=`<div class="card"><h3>${t('trainProg')}</h3>${tr.length?tr.map(d=>`<div class="mrow"><b>${esc(d.name||'')}</b><span class="mbar"><i style="width:${(Object.keys(d.checks||{}).length/nSk*100).toFixed(0)}%"></i></span><small dir="ltr">${Object.keys(d.checks||{}).length}/${nSk}</small></div>`).join(''):`<p style="margin-top:8px">${t('nothingYet')}</p>`}</div>`;
+  if(isPartner()&&on('set')){ if(!ADM.staff) admLoad();
     h+=`<div class="card stack"><h3>${t('staffCodes')}</h3>${ST.newCode?`<p class="warn">${esc(ST.newCode)}</p>`:''}
       ${(ADM.staff||[]).map(x=>ADM.edit===x.key?`<div class="mrow2"><div class="row"><input class="txt" id="seStName" maxlength="40" value="${esc(x.name)}"><select class="txt" id="seStRole">${['ops','cashier','barista','kitchen','cleaner'].map(k=>`<option value="${k}" ${k===x.role?'selected':''}>${L.roles[k]}</option>`).join('')}</select></div><div class="hd2"><button class="mini" data-ssave="${esc(x.key)}">${t('saveWord')}</button><button class="mini" data-sedit2="">${t('cancelWord')}</button></div></div>`
         :`<div class="mrow2"><div class="hd2"><b>${esc(x.name)}</b><span class="tag">${L.roles[x.role]||''}</span></div><div class="hd2"><button class="mini" data-sedit2="${esc(x.key)}">${t('editWord')}</button><button class="mini" data-sreset="${esc(x.key)}">${t('resetCode')}</button><button class="mini" data-sdel="${esc(x.key)}">${t('remove')}</button></div></div>`).join('')}
@@ -1328,6 +1339,8 @@ document.addEventListener('click',e=>{
   const tur=e.target.closest('[data-tour]'); if(tur){ tourOpen(tur.dataset.tour); return; }
   { const keep=()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); }, cl=q=>e.target.closest(q);
     if(cl('#rqOpen')){ REQ.open=true; keep(); return; } if(cl('#rqX')){ REQ.open=false; keep(); return; }
+    const bT=cl('[data-bt]'); if(bT){ S.bt=bT.dataset.bt; save(); render(); window.scrollTo(0,0); return; }
+    const sV=cl('[data-sv]'); if(sV){ S.sv=sV.dataset.sv; save(); keep(); return; }
     const mct=cl('.mchips [data-mcat]'); if(mct){ UI.mcat=mct.dataset.mcat==='all'?null:+mct.dataset.mcat; keep(); return; }
     const rty=cl('[data-rqtype]'); if(rty){ REQ.type=rty.dataset.rqtype; keep(); return; }
     if(cl('#rqGo')){ const r=meRow(), R=REQ, m=R.type==='swap'?S.roster.staff.find(p=>keyOf(p)===R.with):null; if(!S.me) return; if(!R.date||R.date<today()){ toast(t('rqNeedDate')); return; }

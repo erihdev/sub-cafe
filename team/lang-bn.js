@@ -275,7 +275,7 @@ ui:{
  attAlready:"আগেই লেখা আছে।",
  attToday:"আজকের হাজিরা",
  attNone:"লেখেননি",
- attLate:"{n} মিনিট দেরি",
+ attLate:"{n} মিনিট দেরি", attLateH:"{n} ঘণ্টা দেরি", bt_day:"আজ", bt_money:"টাকা", bt_team:"দল", bt_set:"সেটিংস", bt_all:"সব",
  attNoLink:"অ্যাকাউন্টের সাথে যুক্ত নয়",
  attInW:"উপস্থিতি",
  attOutW:"প্রস্থান",

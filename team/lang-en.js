@@ -275,7 +275,7 @@ ui:{
  attAlready:"Already recorded.",
  attToday:"Attendance today",
  attNone:"Not checked in",
- attLate:"{n} min late",
+ attLate:"{n} min late", attLateH:"{n} h late", bt_day:"Today", bt_money:"Money", bt_team:"Team", bt_set:"Settings", bt_all:"All",
  attNoLink:"Not linked to an account",
  attInW:"In",
  attOutW:"Out",
