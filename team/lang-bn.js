@@ -198,7 +198,7 @@ ui:{
  newCode:"কোড: {p}। এখনই কর্মীকে দিন। এটি আর দেখানো হবে না।",
  resetCode:"নতুন কোড",
  nothingYet:"এখনও কিছু নেই।",
- menuTitle:"মেনু",
+ menuTitle:"মেনু", menuAll:"সব", menuOther:"অন্যান্য",
  sar:"রিয়াল",
  baseWord:"ছোট একক",
  packWord:"কেনার একক",

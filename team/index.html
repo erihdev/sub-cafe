@@ -458,7 +458,7 @@ ol.steps li{margin:8px 0}
 .sgrid .bad small{color:inherit}
 .sgrid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mrow2 .hd2>.ic{width:18px;height:18px;color:var(--accent)}
-.mtile img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;margin-bottom:4px;display:block}
+
 .rsn{display:flex;flex-direction:column;gap:6px}
 .rs{text-align:start;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;padding:10px 12px;min-height:46px;font-weight:500;line-height:1.5}
 .rs[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
@@ -470,15 +470,37 @@ textarea.txt{min-height:84px;padding-block:10px;line-height:1.6;resize:vertical;
 .tag.dk{background:var(--ink);color:var(--bg)}
 .tag.ok{background:var(--accent);color:var(--accent-ink)}
 .mini{flex:none;border:0;background:var(--accent-soft);color:var(--ink);border-radius:999px;font-size:12.5px;font-weight:600;padding:6px 12px;min-height:36px}
-.mtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.mtile{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.mtile b{font-weight:600;font-size:14.5px;line-height:1.4}
-.mtile small{color:var(--muted);font-size:12px}
-.mtile span{font-weight:700;color:var(--accent)}
+
+
+
+
+
 nav button{font-size:11px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.menu{padding:16px 14px}
+.mhd{display:flex;align-items:center;gap:8px}.mhd h3{margin:0;flex:1}
+.mcount{font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.mchips{display:flex;gap:6px;overflow-x:auto;margin:12px -14px 0;padding:0 14px 4px;scrollbar-width:none}.mchips::-webkit-scrollbar{display:none}
+.mchips button{flex:none;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;min-height:42px;font:inherit;font-size:14px;font-weight:600;white-space:nowrap}
+.mchips button i{font-style:normal;font-size:12px;color:var(--muted)}
+.mchips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mchips button[aria-pressed="true"] i{color:var(--accent-ink);opacity:.85}
+.mcat{display:flex;align-items:center;gap:8px;margin:20px 0 8px;color:var(--accent)}
+.mcat .ic{width:20px;height:20px;flex:none}.mcat b{font-size:16.5px;font-weight:700}.mcat>i{flex:1;height:1px;background:var(--line)}
+.mcat small{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.mlist{display:grid;gap:8px}
+.mrow,.mgrp{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 12px;min-width:0}
+.mgrp{align-items:flex-start}
+.mth{flex:none;width:52px;height:52px;border-radius:12px;object-fit:cover}
+.mph{display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}.mph .ic{width:24px;height:24px}
+.mrow>b,.mgb>b{font-weight:600;font-size:15px;line-height:1.45;min-width:0}.mrow>b{flex:1}
+.mgb{flex:1;min-width:0;display:grid;gap:5px}.mgb>b{margin-bottom:1px}
+.mv{display:flex;align-items:baseline;gap:8px;font-size:14px;min-width:0}.mv>span:first-child{min-width:0;color:var(--muted)}
+.mv .dots{flex:1;min-width:14px;border-bottom:1.5px dotted var(--line);transform:translateY(-4px)}
+.mpr{flex:none;white-space:nowrap;color:var(--accent);font-size:12.5px;font-weight:600}
+.mpr b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.mv .mpr b{font-size:15.5px}
 </style>
 </head>
 <body>
@@ -737,7 +759,7 @@ const stage=i=>Object.assign({id:IDS[i]},META[IDS[i]]||{},L.stages[i]);
 function stagePct(i){ const n=L.stages[i].practice.length; let k=0; for(let x=0;x<n;x++){ if(S.checks[IDS[i]+'.'+x]) k++; } return {k,n,p:Math.round(k/n*100)}; }
 function allPct(){ let k=0,n=0; IDS.forEach((_,i)=>{ const r=stagePct(i); k+=r.k; n+=r.n; }); return {k,n,p:Math.round(k/n*100)}; }
 let toastT; function toast(x){ const el=$('#toast'); el.textContent=x; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{el.hidden=true;},2400); }
-const UI={help:false,anim:true,sid:'',tab:'learn',li:0,fd:1,fin:false,dl:'start',cf:''};
+const UI={mcat:null,help:false,anim:true,sid:'',tab:'learn',li:0,fd:1,fin:false,dl:'start',cf:''};
 const lawInner=()=>`<ul class="plain">${L.law.map(x=>`<li>${x}</li>`).join('')}<li>${L.lawShift}</li></ul>${L.lawSrc}`;
 const lawBox=()=>`<h3>${t('lawTitle')}</h3><ul class="plain">${L.law.map(x=>`<li>${x}</li>`).join('')}<li>${L.lawShift}</li></ul>${L.lawSrc}`;
 
@@ -995,7 +1017,7 @@ const LIVE={
  store:[{go:'store',sel:'#view .card'},{go:'store',pre:()=>{ ST.tab='in'; ST.rpo='q2'; },sel:'#stPo',up:'.card'},{go:'store',pre:()=>{ ST.tab='out'; },sel:'[data-why]',up:'.card'},{go:'store',pre:()=>{ ST.tab='count'; },sel:'#stGo',up:'.card',tap:'#stGo'},{go:'store',pre:()=>{ ST.tab='po'; },sel:'#view .card'},{go:'store',sel:'[data-xexp]',up:'.srow'},{go:'store',pre:()=>{ ST.tab='log'; },sel:'.voided'},{go:'store',pre:()=>{ ST.tab='sup'; },sel:'#view .card'}],
  board:[{go:'board',card:'sumTitle'},{go:'board',card:'lastCloses'},{go:'board',card:'attToday'},{go:'board',sel:'#attPin',up:'.card'},{go:'board',card:'trainProg'},{card:'alTitle'},{go:'board',card:'staffCodes'},{go:'board',sel:'#sdBoard'}],
  more:[{pre:()=>{ REQ.open=true; REQ.type='off'; },sel:'#rqCard',tap:'#rqGo'},{pre:()=>{ REQ.open=true; REQ.type='swap'; },sel:'#rqCard'},{go:'board',sel:'#rqBoard'},{pre:()=>{ ISS.open=true; },sel:'#isCard',tap:'#isGo'},{go:'board',sel:'#isBoard'}],
- info:[{go:'coffee',sel:'.ctiles'},{go:'sub',sel:'.mtiles',up:'.card'},{go:'sub',sel:'.cupsv',up:'.card'}]
+ info:[{go:'coffee',sel:'.ctiles'},{go:'sub',sel:'.mhd',up:'.card'},{go:'sub',sel:'.cupsv',up:'.card'}]
 };
 /* الشروح المتحركة: ملف مستقل (tour.js) يُحمَّل عند أول طلب، والتعليق من ملف اللغة */
 Object.assign(IC,{play:'<path d="M8 5l11 7-11 7z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'});
@@ -1135,7 +1157,7 @@ function vCoffee(){
 function vSub(){
   const ul=a=>`<ul class="plain" style="margin-top:0">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   return `<div class="rvhead"><h1>${t('aboutTitle')}</h1>${tourBtn('info')}${helpBtn()}</div>${helpBox(t('aboutSub'))}
-   ${S.pin&&col('menu').length?`<div class="card"><h3>${t('menuTitle')}</h3><div class="mtiles">${col('menu').sort((a,b)=>String(a.cat||'').localeCompare(String(b.cat||''),L.locale)||String(a.name).localeCompare(String(b.name),L.locale)).map(m=>`<div class="mtile">${m.img?`<img src="${esc(m.img)}" alt="" loading="lazy">`:''}<small>${esc(m.cat||'')}</small><b>${esc(m.name||'')}</b><span>${m.price!=null&&m.price!==''?esc(m.price)+' '+t('sar'):''}</span></div>`).join('')}</div></div>`:''}
+   ${S.pin?menuCard():''}
    <div class="card"><h3>${t('cups')}</h3><div class="cupsv ${UI.anim?'anim':''}">${L.ui.cupRows.map((r,i)=>{ const oz=parseFloat(r[0])||8; return `<div class="cupv" style="--i:${i}"><span class="cup" style="width:${(20+oz*2.4).toFixed(0)}px;height:${(24+oz*3.2).toFixed(0)}px"></span><b>${r[0]}</b><small>${r[1]}</small></div>`; }).join('')}</div></div>
    <details class="fold"><summary>${ic('store')}<b>${t('cafe')}</b></summary>${ul(L.ui.cafeItems)}</details>
    <details class="fold"><summary>${ic('cup')}<b>${t('bar')}</b></summary>${ul(L.ui.barItems)}</details>
@@ -1266,6 +1288,25 @@ function vBoard(){
 /* ---------- Router ---------- */
 const TABS=[['home','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['daily','<path d="M5 6h14v14H5z"/><path d="M8 3v4M16 3v4M8 13l2.5 2.5L16 10"/>'],['roster','<path d="M4 6h16v14H4z"/><path d="M4 11h16M9 6v14M8 3v3M16 3v3"/>'],['store','<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>'],['coffee','<path d="M5 9h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5z"/><path d="M16 10h2a2 2 0 010 5h-2M8 3v3M12 3v3"/>'],['sub','<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/>']];
 function route(){ return (location.hash||'#home').slice(1); }
+/* المنيو للفريق: حسب الصنف، والأسماء التي تشترك في أولها («الاسم - النوع») تُجمع تحت اسم واحد */
+const MCI={hot:'<path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8.5 3.5c-1 1.2 1 2.1 0 3.4M12.5 3.5c-1 1.2 1 2.1 0 3.4"/>',cold:'<path d="M7 8h10l-1.1 11.1a1 1 0 0 1-1 .9H9.1a1 1 0 0 1-1-.9z"/><path d="M5.5 8h13M12.5 8l1.6-4.5h2.7"/><path d="M8 13h8"/>',other:'<path d="M12 4c2.7 3.1 4.6 5.5 4.6 8.3a4.6 4.6 0 0 1-9.2 0C7.4 9.5 9.3 7.1 12 4z"/><path d="M7 20.5h10"/>'};
+const mKind=c=>/بارد|آيس|مثلج|cold|iced/i.test(c)?'cold':/ساخن|حار|hot/i.test(c)?'hot':'other';
+const mIc=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${MCI[k]}</svg>`;
+function menuCard(){
+  const all=col('menu').filter(m=>m.name).sort((a,b)=>(a.ts||0)-(b.ts||0)); if(!all.length) return '';
+  const cats=[]; all.forEach(m=>{ const c=m.cat||''; if(cats.indexOf(c)<0) cats.push(c); });
+  if(UI.mcat!=null&&!(UI.mcat<cats.length)) UI.mcat=null;
+  const pr=m=>m.price!=null&&m.price!==''?`<span class="mpr"><b>${esc(m.price)}</b> ${t('sar')}</span>`:'';
+  const th=(L,k)=>{ const im=L.find(m=>m.img); return im?`<img class="mth" src="${esc(im.img)}" alt="" loading="lazy">`:`<span class="mth mph">${mIc(k)}</span>`; };
+  let h=`<div class="card menu"><div class="mhd"><h3>${t('menuTitle')}</h3><span class="mcount">${all.length}</span></div>`;
+  if(cats.length>1) h+=`<div class="mchips" role="group" aria-label="${t('menuTitle')}">${[['all',t('menuAll'),all.length]].concat(cats.map((c,i)=>[i,c||t('menuOther'),all.filter(m=>(m.cat||'')===c).length])).map(x=>`<button type="button" data-mcat="${x[0]}" aria-pressed="${x[0]==='all'?UI.mcat==null:UI.mcat===x[0]}">${esc(x[1])} <i>${x[2]}</i></button>`).join('')}</div>`;
+  cats.forEach((c,ci)=>{ if(UI.mcat!=null&&UI.mcat!==ci) return; const items=all.filter(m=>(m.cat||'')===c), k=mKind(c), G=[];
+    items.forEach(m=>{ const n=String(m.name), i=n.indexOf(' - '), base=i>0?n.slice(0,i).trim():'', g=base?G.find(x=>x.base===base):null; if(g) g.list.push(m); else G.push({base,list:[m]}); });
+    h+=`<div class="mcat">${mIc(k)}<b>${esc(c||t('menuOther'))}</b><i></i><small>${items.length}</small></div><div class="mlist">`;
+    G.forEach(g=>{ if(g.list.length<2){ const m=g.list[0]; h+=`<div class="mrow mtile">${th([m],k)}<b>${esc(m.name)}</b>${pr(m)}</div>`; return; }
+      h+=`<div class="mgrp">${th(g.list,k)}<div class="mgb"><b>${esc(g.base)}</b>${g.list.map(m=>`<div class="mv mtile"><span>${esc(String(m.name).slice(String(m.name).indexOf(' - ')+3).trim())}</span><i class="dots"></i>${pr(m)}</div>`).join('')}</div></div>`; });
+    h+=`</div>`; });
+  return h+`</div>`; }
 function render(){
   const r=route(), si=IDS.indexOf(r), cur=document.documentElement.lang;
   $('#view').innerHTML = si>=0?vStage(si): r==='daily'?vDaily(): r==='roster'?vRoster(): r==='close'?vClose(): r==='coffee'?vCoffee(): r==='sub'?vSub(): r==='store'?vStore(): r==='board'?vBoard(): vHome();
@@ -1287,6 +1328,7 @@ document.addEventListener('click',e=>{
   const tur=e.target.closest('[data-tour]'); if(tur){ tourOpen(tur.dataset.tour); return; }
   { const keep=()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); }, cl=q=>e.target.closest(q);
     if(cl('#rqOpen')){ REQ.open=true; keep(); return; } if(cl('#rqX')){ REQ.open=false; keep(); return; }
+    const mct=cl('.mchips [data-mcat]'); if(mct){ UI.mcat=mct.dataset.mcat==='all'?null:+mct.dataset.mcat; keep(); return; }
     const rty=cl('[data-rqtype]'); if(rty){ REQ.type=rty.dataset.rqtype; keep(); return; }
     if(cl('#rqGo')){ const r=meRow(), R=REQ, m=R.type==='swap'?S.roster.staff.find(p=>keyOf(p)===R.with):null; if(!S.me) return; if(!R.date||R.date<today()){ toast(t('rqNeedDate')); return; }
       if(r&&startOn(r,R.date)==null){ toast(t('rqAlreadyOff')); return; }

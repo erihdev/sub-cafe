@@ -198,7 +198,7 @@ ui:{
  newCode:"الرمز: {p}. سلّمه للموظف الآن، فلن يظهر مرة أخرى.",
  resetCode:"رمز جديد",
  nothingYet:"لا شيء بعد.",
- menuTitle:"المنيو",
+ menuTitle:"المنيو", menuAll:"الكل", menuOther:"أخرى",
  sar:"ريال",
  baseWord:"الوحدة الصغرى",
  packWord:"وحدة الشراء",

@@ -198,7 +198,7 @@ ui:{
  newCode:"Code: {p}. Give it to the employee now. It will not be shown again.",
  resetCode:"New code",
  nothingYet:"Nothing yet.",
- menuTitle:"Menu",
+ menuTitle:"Menu", menuAll:"All", menuOther:"Other",
  sar:"SAR",
  baseWord:"Small unit",
  packWord:"Buying unit",
