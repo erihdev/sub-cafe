@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Sub Team",
   "short_name": "Sub Team",
-  "description": "Training path for the Sub Cafe team",
+  "description": "Sub Cafe team app: attendance, shifts, schedule and cashier close",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",
@@ -11,7 +11,34 @@
   "background_color": "#FFFFD9",
   "theme_color": "#B2734C",
   "icons": [
-    {"src": "../icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "../icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "../icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "../icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "الحضور · Attendance",
+      "short_name": "الحضور",
+      "url": "./#home"
+    },
+    {
+      "name": "الجدول · Schedule",
+      "short_name": "الجدول",
+      "url": "./#roster"
+    },
+    {
+      "name": "تقفيلة الكاشير · Cashier close",
+      "short_name": "التقفيلة",
+      "url": "./#close"
+    }
   ]
 }
