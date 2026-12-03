@@ -1,5 +1,5 @@
 // تطبيق فريق صُب: يحفظ الصفحة على الجوال لتعمل بلا إنترنت، ويعرض الإشعارات والتطبيق مغلق (للمدير التشغيلي والشركاء).
-const C='sub-team-v8', PINC='sub-team-pin';
+const C='sub-team-v9', PINC='sub-team-pin';
 const API='https://script.google.com/macros/s/AKfycbyLF3MAe7sq1LGwAxI1lY5V63UiTcRdT2fR9Y8SJiLPDJ-jz7c8Yyw8yud5NZxa8H00/exec';
 const FILES=['./','index.html','lang-en.js','lang-ar.js','lang-bn.js','qr-make.js','qr-read.js','tour.js','manifest.webmanifest','../brand/logo.svg','../icon-192.png','../icon-512.png','../icon-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting();});
