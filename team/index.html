@@ -549,7 +549,7 @@ nav button{font-size:11px}
 .hcard .why{border:0;padding:0;background:none;margin-top:4px}
 .mper{align-items:center}.mpn{flex:0 0 46%;min-width:0;display:grid;gap:1px}.mpn b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpn small{min-width:0;text-align:start;font-size:11.5px;font-weight:500;color:var(--muted)}
 
-/* ورقة الجدول الأسبوعي على شكل جدول دال */
+/* ورقة الجدول الأسبوعي: ورقة واحدة بقسمين */
 .sheet{padding:0;overflow:hidden}
 .shband{background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px}
 .shband b{font-size:15.5px;line-height:1.4;letter-spacing:.2px}
@@ -1338,7 +1338,7 @@ function vDaily(){
    <button class="btn ghost" data-pdf="shift">${ic('pdf')}${t('pdfBtn')}</button>
    ${S.pin?'':`<button class="btn ghost" id="newShift">${t('newShift')}</button>`}`;
 }
-// جدول البداية: طبق الأصل من جدول دال (قرار ضيف الله 3 ديسمبر 2026: «طبق الأصل بكل شيء»؛ المصدر صورة جدول دال لأسبوع 15–21 نوفمبر 2026).
+// جدول البداية: ثمانية صفوف (قرار ضيف الله 3 ديسمبر 2026: «طبق الأصل بكل شيء»؛ المصدر صورة الجدول التي أرسلها لأسبوع 15–21 نوفمبر 2026).
 // ثمانية: المدير (إجازته الخميس)، كاشير 6ص، كاشير 9ص (الجمعة 12م، إجازته الأربعاء)، باريستا 7ص، كاشير 3م، المطبخ 5:30م–3ص (الأحد 10م–7ص)، عامل النظافة 4م–3ص، كاشير 10م. بأسماء وظائف لا أسماء أشخاص.
 const SEED8=z=>[[z.mgr,z.pMgr,24,-1,'WWWWOWW'],[z.cash+' 1',z.pCash,12,-1,'WWWWWOW'],[z.cash+' 2',z.pCash,18,24,'WWWOWAW'],[z.bar,z.pBar,14,-1,'WWOWWWW'],
   [z.cash+' 3',z.pCash,30,-1,'WWWWWWO'],[z.kit,z.pKit,35,44,'AOWWWWW',19,18],[z.cln,z.pCln,32,-1,'WWWOWWW',22],[z.cash+' 4',z.pCash,44,-1,'OWWWWWW']];
@@ -1555,7 +1555,7 @@ function vrDay(){
 const cellT=slot=>{ const a=fmtParts(slot); return a[0]+(/^[A-Za-z]/.test(a[1])?a[1][0].toLowerCase():a[1]); };
 function weekDates(){ const ws=addD(RV.date,-wd(RV.date)); return [0,1,2,3,4,5,6].map(i=>addD(ws,i)); }
 function vrWeek(){
-  // ورقة جدول واحدة على شكل جدول دال: شريط عنوان، قسم للفترة الصباحية وقسم للمسائية، صف لكل موظف وعمود لكل يوم، والإجازة خانة داكنة.
+  // ورقة جدول واحدة: شريط عنوان، قسم للفترة الصباحية وقسم للمسائية، صف لكل موظف وعمود لكل يوم، والإجازة خانة داكنة.
   const R=S.roster, dates=weekDates(), td=bizToday(), calc=dates.map(d=>dayCalc(d));
   const label=dfmt(dates[0],{day:'numeric',month:'short'})+' – '+dfmt(dates[6],{day:'numeric',month:'short',year:'numeric'});
   const cell=(p,k,i)=>{ const c=eff(p,dates[i]), st=startOf(p,c), tx=st!=null?fmtT(st,true)+' – '+fmtT(st+lenOf(p,c),true):'';
