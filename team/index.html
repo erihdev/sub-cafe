@@ -127,7 +127,7 @@ ol.steps li{margin:8px 0}
 @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes up{from{transform:scaleY(.1)}to{transform:none}}
 @keyframes ringin{from{stroke-dashoffset:var(--cir)}}
-.anim>*{animation:rise .24s ease both}
+.anim>*{animation:rise .1s ease both}
 .anim>*:nth-child(2){animation-delay:.04s}
 .anim>*:nth-child(3){animation-delay:.08s}
 .anim>*:nth-child(n+4){animation-delay:.12s}
@@ -154,7 +154,7 @@ ol.steps li{margin:8px 0}
 .rg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:5;stroke-linecap:round}
 .rg circle{stroke:rgba(255,255,217,.22)}
 .rg .pr{stroke:var(--bg);stroke-dashoffset:var(--off)}
-.now.go .pr{animation:ringin .9s cubic-bezier(.2,.8,.2,1) both}
+.now.go .pr{animation:ringin .15s cubic-bezier(.2,.8,.2,1) both}
 .ring .ic{width:24px;height:24px}
 .nowm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .nowm b{font-size:19px;font-weight:700;line-height:1.3}
@@ -162,7 +162,7 @@ ol.steps li{margin:8px 0}
 .nowm .cs{display:flex;align-items:center;gap:5px;opacity:1;font-weight:600}
 .nowc{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px}
 .nowc b{font-size:34px;font-weight:700;line-height:1}
-.now.go .nowc b{animation:pop .5s cubic-bezier(.2,1.4,.4,1) .15s both}
+.now.go .nowc b{animation:pop .1s cubic-bezier(.2,1.4,.4,1) .15s both}
 .nowc small{font-size:11px;opacity:.85;white-space:nowrap}
 .avs{display:flex;margin-top:3px;padding-inline-start:6px}
 .avs .av{width:24px;height:24px;font-size:9.5px;margin-inline-start:-6px;box-shadow:0 0 0 2px var(--ink)}
@@ -203,7 +203,7 @@ ol.steps li{margin:8px 0}
 .tltrack .bar{position:absolute;top:3px;bottom:3px;height:auto;border-radius:8px;background:var(--pb);color:var(--pf);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .bar em{font-style:normal;font-size:10.5px;font-weight:700;white-space:nowrap}
 .bar.tail{background:none;box-shadow:inset 0 0 0 1.5px var(--pb);opacity:.9}
-.bar.go{animation:grow .34s cubic-bezier(.2,.8,.2,1) both;transform-origin:left center}
+.bar.go{animation:grow .15s cubic-bezier(.2,.8,.2,1) both;transform-origin:left center}
 [dir=rtl] .bar.go{transform-origin:right center}
 .tills .tltrack{height:32px;background:none}
 .band{font-style:normal;position:absolute;top:0;bottom:0;border-radius:8px;background:var(--pb);color:var(--pf);display:flex;align-items:center;gap:4px;padding:0 6px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--surface)}
@@ -214,7 +214,7 @@ ol.steps li{margin:8px 0}
 .cols i{flex:1;min-width:0;height:calc(12px + var(--h)*26px);border-radius:3px 3px 0 0;background:var(--mid);font-style:normal;font-size:9px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:1px;transform-origin:bottom}
 .cols i.c2{background:var(--accent);color:var(--accent-ink)}
 .cols i.c0{background:none;outline:1.5px solid var(--ink);outline-offset:-1.5px}
-.anim .cols i{animation:up .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*12ms)}
+.anim .cols i{animation:up .15s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*12ms)}
 .nowl{position:absolute;top:-3px;bottom:-3px;width:2px;margin-inline-start:-1px;background:var(--ink);border-radius:2px;z-index:2}
 .offrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}
 .offrow>.ic{width:18px;height:18px;color:var(--muted)}
@@ -237,7 +237,7 @@ ol.steps li{margin:8px 0}
 .wkc[data-v=""]{box-shadow:inset 0 0 0 1.5px var(--line)}
 .wkc[data-v="O"],.sw.off,.mbar{background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line) 4px 6px)}
 .wkc:active,.md:active{transform:scale(.94)}
-.anim .wkc{animation:pop .28s ease both;animation-delay:calc(var(--i)*14ms)}
+.anim .wkc{animation:pop .1s ease both;animation-delay:calc(var(--i)*14ms)}
 .wkf{display:grid;place-items:center;padding:2px 0}
 .wkf b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px}
 .wkf b.one{box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -258,7 +258,7 @@ ol.steps li{margin:8px 0}
 .md.td{box-shadow:0 0 0 2.5px var(--ink)}
 .md .exd{background:var(--ink)}
 .mw{position:absolute;bottom:3px;inset-inline-start:3px;width:7px;height:7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px var(--surface)}
-.anim .md{animation:pop .26s ease both;animation-delay:calc(var(--i)*9ms)}
+.anim .md{animation:pop .1s ease both;animation-delay:calc(var(--i)*9ms)}
 .leg i{position:static;display:inline-block;margin-inline:10px 4px}
 .leg i:first-child{margin-inline-start:0}
 .mrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
@@ -266,14 +266,14 @@ ol.steps li{margin:8px 0}
 .mbar{flex:1;display:block;height:12px;border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
 .mbar i{display:block;height:100%;border-radius:6px;background:var(--accent);transform-origin:left center}
 [dir=rtl] .mbar i{transform-origin:right center}
-.anim .mbar i{animation:grow .5s cubic-bezier(.2,.8,.2,1) both}
+.anim .mbar i{animation:grow .15s cubic-bezier(.2,.8,.2,1) both}
 .mrow small{flex:none;min-width:46px;text-align:end;font-size:12px;font-weight:700}
 /* ---- pages ---- */
 @keyframes slidein{from{opacity:0;transform:translateX(calc(var(--dir,1)*28px))}to{opacity:1;transform:none}}
 .rvhead h1{flex:1;min-width:0}
 .rvhead .note{margin-top:2px}
 .pr{transition:stroke-dashoffset .3s}
-.go .pr{animation:ringin .9s cubic-bezier(.2,.8,.2,1) both}
+.go .pr{animation:ringin .15s cubic-bezier(.2,.8,.2,1) both}
 .ring.big{width:76px;height:76px}
 .ring.big>b{position:relative;font-size:20px;font-weight:700;line-height:1}
 .ring.big>b small{font-size:11px;opacity:.85}
@@ -304,7 +304,7 @@ ol.steps li{margin:8px 0}
 .dots i{width:16px;height:5px;border-radius:3px;background:var(--line)}
 .dots i.on{background:var(--accent)}
 .nk{flex:none;font-size:12px;font-weight:700;color:var(--muted)}
-.anim .node{animation:rise .3s ease both;animation-delay:calc(var(--i)*50ms)}
+.anim .node{animation:rise .1s ease both;animation-delay:calc(var(--i)*50ms)}
 .fold{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:0 14px}
 .fold summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none}
 .fold summary::-webkit-details-marker{display:none}
@@ -314,7 +314,7 @@ ol.steps li{margin:8px 0}
 .fold summary::after{content:"";flex:none;width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;margin-inline:4px 6px}
 .fold[open] summary::after{transform:rotate(-135deg)}
 .fold>:not(summary){margin-bottom:12px}
-.fold[open]>:not(summary){animation:rise .22s ease both}
+.fold[open]>:not(summary){animation:rise .1s ease both}
 .linkrow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:inherit;text-align:start}
 .linkrow>.ic:first-child{width:20px;height:20px;color:var(--accent)}
 .linkrow b{flex:1;min-width:0;font-weight:600}
@@ -328,7 +328,7 @@ ol.steps li{margin:8px 0}
 .fcard p{font-size:18px}
 .fnum{font-size:13px;font-weight:700;color:var(--accent);align-self:flex-start}
 .fnum b{font-size:30px;line-height:1}
-.fcard.in{animation:slidein .28s cubic-bezier(.2,.8,.2,1) both}
+.fcard.in{animation:slidein .1s cubic-bezier(.2,.8,.2,1) both}
 .fnav{display:flex;align-items:center;gap:10px}
 .fnav .rvb[disabled]{opacity:.35}
 .fnav .rvb.pri{background:var(--accent);color:var(--accent-ink)}
@@ -347,11 +347,11 @@ ol.steps li{margin:8px 0}
 .ctile b{font-size:14.5px;font-weight:600;line-height:1.4}
 .ctile[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ctile[aria-pressed="true"] .nd{background:var(--bg);color:var(--ink)}
-.anim .ctile{animation:pop .3s ease both;animation-delay:calc(var(--i)*45ms)}
+.anim .ctile{animation:pop .1s ease both;animation-delay:calc(var(--i)*45ms)}
 .cupsv{display:flex;align-items:flex-end;gap:6px;margin-top:14px}
 .cupv{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 .cup{display:block;background:var(--accent);clip-path:polygon(0 0,100% 0,84% 100%,16% 100%);margin-bottom:4px;transform-origin:bottom}
-.anim .cup{animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
+.anim .cup{animation:up .15s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
 .cupv b{font-size:13px}
 .cupv small{font-size:11.5px;color:var(--muted);line-height:1.4}
 .res span[data-out]{padding:2px 10px;border-radius:999px;background:var(--accent-soft);font-variant-numeric:tabular-nums}
@@ -675,7 +675,7 @@ nav button{font-size:11px}
 .dcs.dnow{border:2px solid var(--accent);box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 22%,transparent)}.dcs.dnow i{background:var(--accent)}.dcs.dnow i u{width:9px;height:9px;border-radius:50%;background:var(--accent-ink);animation:pulse 1.4s ease-in-out infinite}
 .dcs.dlk{color:var(--muted);background:transparent;border-style:dashed}.dcs:active{transform:scale(.98)}
 @keyframes pulse{0%,100%{transform:scale(.7);opacity:.6}50%{transform:scale(1.25);opacity:1}}
-#duty{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--ink) 55%,transparent);display:grid;align-items:end;animation:rise .2s ease both}
+#duty{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--ink) 55%,transparent);display:grid;align-items:end;animation:rise .1s ease both}
 .dsh{background:var(--bg);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;text-align:center;max-width:640px;width:100%;margin:0 auto}.dsh p{margin:0}
 .map3{display:grid;gap:8px;justify-items:center;padding-top:6px}
 .mpl{position:relative;width:min(230px,70%);aspect-ratio:1;transform:rotateX(52deg);transform-style:preserve-3d;margin:-26px 0 -30px}
@@ -692,7 +692,7 @@ nav button{font-size:11px}
 .hsc i.l2{height:44px;border-bottom:4px solid color-mix(in srgb,var(--ink) 38%,var(--a))}
 .hsc i.l3{height:48px;border-bottom:7px solid color-mix(in srgb,var(--ink) 45%,var(--a))}
 .hsc i.l4{height:52px;border-bottom:10px solid color-mix(in srgb,var(--ink) 55%,var(--a))}
-.hsc i.l2,.hsc i.l3,.hsc i.l4{transform-origin:bottom;animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+.hsc i.l2,.hsc i.l3,.hsc i.l4{transform-origin:bottom;animation:up .15s cubic-bezier(.2,.8,.2,1) both}
 .mtile{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease,box-shadow .18s ease}
 .mtile:active{box-shadow:0 10px 22px color-mix(in srgb,var(--ink) 18%,transparent)}
 .sgrid>div{box-shadow:0 4px 0 var(--line);transform:translateY(-2px)}
@@ -780,10 +780,11 @@ const NOBIND=/iPhone|iPad|iPod/.test(navigator.userAgent||'')&&!(navigator.stand
 const call=req=>DEMO.on?Promise.reject(new Error('demo')):DEVP.then(dev=>fetch(API,{method:'POST',body:JSON.stringify(Object.assign(NOBIND?{dev:dev,nobind:1}:{dev:dev},req)),redirect:'follow'})).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
 const role=()=>S.me?S.me.role:'', isBoss=()=>['ops','partner'].includes(role()), isPartner=()=>role()==='partner', RO=()=>!!S.pin&&!isBoss();
 const col=c=>Object.keys(NET.docs).filter(p=>p.indexOf(c+'/')===0).map(p=>Object.assign({id:p.slice(c.length+1)},NET.docs[p]));
-let flushing=false, syncing=false, lastRoster='', lastTrain='', lastDaily='', pushT=null;
-function put(path,data,op){ if(!S.pin||DEMO.on) return; op=op||'set'; if(op==='delete') delete NET.docs[path]; else NET.docs[path]=op==='update'?Object.assign({},NET.docs[path]||{},data):data; NET.q.push({op:op,path:path,data:data}); netSave(); flush(); }
-function flush(){ if(DEMO.on||flushing||!NET.q.length||!S.pin) return; flushing=true; const ws=NET.q.slice(0,20);
-  call({op:'write',pin:S.pin,writes:ws}).then(r=>{ flushing=false; if(r&&r.ok){ NET.q=NET.q.slice(ws.length); netSave(); if(r.results.some(x=>!x.ok)){ toast(t('notAllowed')); NET.since=0; sync(); } else if(NET.q.length) flush(); } else if(r&&r.code==='bad_pin') logout(); else if(r&&DEVC[r.code]) devLock(r,S.pin); }).catch(()=>{ flushing=false; }); }
+let flushing=false, syncing=false, lastRoster='', lastTrain='', lastDaily='', pushT=null, rosterOK=false;
+const RP='op_roster/main', rosStr=d=>JSON.stringify(normRoster(d||{}));   // NET.rb: آخر جدول عُرف أنه في السجل؛ تعديل الجدول لا يُرفع إلا بعد جلبٍ يؤكد أن السجل ما زال عليه
+function put(path,data,op){ if(!S.pin||DEMO.on) return; op=op||'set'; if(op==='delete') delete NET.docs[path]; else { if(path===RP){ if(NET.rb===undefined&&NET.docs[RP]&&!NET.q.some(w=>w.path===RP)) NET.rb=rosStr(NET.docs[RP]); rosterOK=false; } NET.docs[path]=op==='update'?Object.assign({},NET.docs[path]||{},data):data; } NET.q.push({op:op,path:path,data:data}); netSave(); flush(); }
+function flush(){ if(DEMO.on||flushing||!NET.q.length||!S.pin) return; if(!rosterOK&&NET.q.some(w=>w.path===RP)){ sync(); return; } flushing=true; const ws=NET.q.slice(0,20);
+  call({op:'write',pin:S.pin,writes:ws}).then(r=>{ flushing=false; if(r&&r.ok){ NET.q=NET.q.slice(ws.length); ws.forEach((w,i)=>{ if(w.path===RP&&r.results[i]&&r.results[i].ok) NET.rb=rosStr(w.data); }); netSave(); if(r.results.some(x=>!x.ok)){ toast(t('notAllowed')); NET.since=0; sync(); } else if(NET.q.length) flush(); } else if(r&&r.code==='bad_pin') logout(); else if(r&&DEVC[r.code]) devLock(r,S.pin); }).catch(()=>{ flushing=false; }); }
 /* مدة الدوام (h) ومدة البداية الثانية (ah) بأنصاف الساعات، من 4 إلى 12 ساعة: تُحفظان عند القراءة من السجل، وإلا رجع الموظف إلى 9 ساعات بعد أول إعادة فتح. */
 function normRoster(r){ const o=ROSTER0(), len=v=>Number.isInteger(v)&&v>=8&&v<=24; o.staff=(r.staff||[]).filter(p=>p&&p.n).map(p=>{ const q={n:String(p.n),pos:p.pos||'',b:p.b||'',s:Number.isInteger(p.s)?p.s:12,a:Number.isInteger(p.a)?p.a:-1,nd:!!p.nd,k:String(p.k||''),d:(Array.isArray(p.d)?p.d:[]).concat(['','','','','','','']).slice(0,7).map(c=>['W','A','O'].includes(c)?c:'')}; if(len(p.h)) q.h=p.h; if(len(p.ah)) q.ah=p.ah; return q; });
   if(r.till) Object.assign(o.till,r.till); if(r.ex&&typeof r.ex==='object') o.ex=r.ex; return o; }
@@ -791,9 +792,12 @@ function pull(){ const pend={}; NET.q.forEach(w=>{ pend[w.path]=1; });
   const r=NET.docs['op_roster/main']; if(r&&Array.isArray(r.staff)&&!pend['op_roster/main']){ S.roster=normRoster(r); S.seeded=2; lastRoster=JSON.stringify(S.roster); }
   const tp=S.me&&'op_train/'+S.me.key, tr=tp&&NET.docs[tp]; if(tr&&!pend[tp]){ S.checks=tr.checks||{}; S.sign=tr.sign||{}; lastTrain=JSON.stringify([S.checks,S.sign]); }
   save0(); if(r&&Array.isArray(r.staff)&&!pend['op_roster/main']) rosterV3(); }
-function sync(){ if(DEMO.on||syncing||!S.pin) return Promise.resolve(false); syncing=true; const full=!NET.since;
-  return call({op:'since',since:NET.since,pin:S.pin}).then(r=>{ syncing=false; if(!r.ok){ if(r.code==='bad_pin') logout(); else if(DEVC[r.code]) devLock(r,S.pin); return false; } if(r.me&&S.me&&r.me.v&&S.me.v!==r.me.v){ S.me.v=r.me.v; save0(); }
+function sync(pre){ if(DEMO.on||syncing||!S.pin) return Promise.resolve(false); syncing=true; const full=!NET.since;
+  return (pre||call({op:'since',since:NET.since,pin:S.pin})).then(r=>{ syncing=false; if(pre&&(!r||!r.ok)) return sync(); if(!r.ok){ if(r.code==='bad_pin') logout(); else if(DEVC[r.code]) devLock(r,S.pin); return false; } if(r.me&&S.me&&r.me.v&&S.me.v!==r.me.v){ S.me.v=r.me.v; save0(); }
     if(r.me) S.me=r.me; if(full) NET.docs={}; const pend={}; NET.q.forEach(w=>{ pend[w.path]=1; }); let ch=full;
+    { const sd=r.docs.find(d=>d.path===RP&&!d.deleted); if(sd){ const sv=rosStr(sd.data);
+        if(pend[RP]){ const mine=NET.q.filter(w=>w.path===RP).pop(); if(sv!==NET.rb&&sv!==rosStr(mine.data)){ NET.q=NET.q.filter(w=>w.path!==RP); delete pend[RP]; NET.rb=sv; toast(t('rosConflict')); } }
+        else NET.rb=sv; } rosterOK=true; }
     r.docs.forEach(d=>{ if(pend[d.path]) return; ch=true; if(d.deleted) delete NET.docs[d.path]; else NET.docs[d.path]=d.data; });
     NET.since=r.now||NET.since; netSave();
     if(ch){ pull(); const a=document.activeElement; if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!SIG.dirty){ const y=window.scrollY; render(); window.scrollTo(0,y); } }
@@ -807,8 +811,8 @@ function pushState(){ if(DEMO.on||!S.pin||!S.me||role()==='guest') return;
  }
 function save(){ save0(); if(!S.pin||!S.me) return; clearTimeout(pushT); pushT=setTimeout(pushState,900); }
 function logout(){ S.noAuto=true; S.pushOn=0; pinStore(''); PICS={}; picsSave(); S.pin=''; S.me=null; NET={docs:{},since:0,q:[]}; netSave(); save0(); render(); }
-function doLogin(pin,quiet){ return call({op:'login',pin:pin}).then(r=>{ if(!r.ok){ if(DEVC[r.code]){ devLock(r,pin); return; } if(!quiet) toast(t('badPin')); return; } S.noAuto=false; UI.dev=null;
-    S.pin=pin; S.me=r.me; if(!S.name) S.name=r.me.name; NET={docs:{},since:0,q:[]}; lastRoster=JSON.stringify(S.roster); lastTrain=JSON.stringify([S.checks,S.sign]); save0(); render(); return sync().then(firstPush); }).catch(()=>{ if(!quiet) toast(t('noNet')); }); }
+function doLogin(pin,quiet){ const pre=call({op:'since',since:0,pin:pin}).catch(()=>null); return call({op:'login',pin:pin}).then(r=>{ if(!r.ok){ if(DEVC[r.code]){ devLock(r,pin); return; } if(!quiet) toast(t('badPin')); return; } S.noAuto=false; UI.dev=null;
+    S.pin=pin; S.me=r.me; if(!S.name) S.name=r.me.name; NET={docs:{},since:0,q:[]}; lastRoster=JSON.stringify(S.roster); lastTrain=JSON.stringify([S.checks,S.sign]); save0(); render(); return sync(pre).then(firstPush); }).catch(()=>{ if(!quiet) toast(t('noNet')); }); }
 /* من أنا في الجدول، ومن كاشير الإقفال لكل وردية */
 const meRow=()=>S.me?(S.roster.staff.find(p=>p.k&&p.k===S.me.key)||S.roster.staff.find(p=>p.n===S.me.name)||null):null;
 const closeBiz=(date,shift)=>shift==='N'?addD(date,-1):date;            // الليلية تنتهي 6 صباحًا، فهي من يوم العمل الذي قبله
@@ -844,10 +848,10 @@ function attScan(code){ if(!S.pin||!S.me){ UI.attCode=code; toast(t('attLogin'))
   bestPos(p=>{ call({op:'att',pin:S.pin,code:code,lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}).then(r=>{
       if(r&&r.ok){ toast(r.act==='in'?t('attInOk',{t:hhmm(r.at)}):t('attOutOk',{t:hhmm(r.at),h:hm(r.mins)})); sync().then(()=>render()); }
       else toast(r&&r.code==='far'?t('attFar',{n:r.dist,a:Math.round(p.coords.accuracy)}):t(({weak_loc:'locWeak',need_loc:'locNo',bad_code:'attBadCode',no_cfg:'attNoCfg',too_soon:'attTooSoon',already:'attAlready'})[r&&r.code]||'notAllowed')); }).catch(()=>toast(t('noNet')));
-    },()=>toast(t('locNo'))); }
+    },()=>toast(t('locNo')),inSub); }
 const SCAN={stream:null,raf:0};
 function scanClose(){ cancelAnimationFrame(SCAN.raf); if(SCAN.stream){ SCAN.stream.getTracks().forEach(x=>x.stop()); SCAN.stream=null; } const o=$('#scan'); if(o) o.remove(); }
-function scanOpen(){ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast(t('scanNoCam')); return; }
+function scanOpen(){ if(S.pin&&S.me&&!isPartner()) posWarm(); if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast(t('scanNoCam')); return; }
   const o=document.createElement('div'); o.id='scan'; o.innerHTML=`<video playsinline muted></video><i></i><p>${t('scanHint')}</p><button class="btn" id="scanX">${t('cancelWord')}</button>`; document.body.appendChild(o);
   navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(async st=>{ if(!$('#scan')){ st.getTracks().forEach(x=>x.stop()); return; } SCAN.stream=st; const v=o.querySelector('video'); v.srcObject=st; await v.play();
     let det=null; if('BarcodeDetector' in window){ try{ det=new BarcodeDetector({formats:['qr_code']}); }catch(e){ det=null; } } if(!det) await loadJs('qr-read.js');
@@ -858,7 +862,7 @@ function scanOpen(){ if(!navigator.mediaDevices||!navigator.mediaDevices.getUser
       SCAN.raf=requestAnimationFrame(tick); }; tick();
   }).catch(()=>{ scanClose(); toast(t('scanNoCam')); }); }
 /* رابط الباركود: يفتح التطبيق على #att=الرمز، فيُسجَّل الحضور ولو مُسح بكاميرا الجوال نفسها */
-function attRoute(){ const m=(location.hash||'').match(/^#att=([a-z0-9]{8,40})$/i); if(!m) return; UI.attCode=m[1]; try{ history.replaceState(null,'',location.pathname+location.search+'#home'); }catch(e){ location.hash='home'; } }
+function attRoute(){ const m=(location.hash||'').match(/^#att=([a-z0-9]{8,40})$/i); if(!m) return; UI.attCode=m[1]; posWarm(); try{ history.replaceState(null,'',location.pathname+location.search+'#home'); }catch(e){ location.hash='home'; } }
 /* رابط الدعوة: #j=<لغة> أو #j=<لغة>.<رمز>. يضبط لغة الموظف، ويُدخله برمزه إن كان في الرابط، ويُمحى الرمز من شريط العنوان فورًا.
    الرمز في آخر الرابط بعد # فلا يُرسل لأي خادم عند فتح الصفحة. */
 function joinRoute(){ const m=(location.hash||'').match(/^#j=(ar|en|bn)(?:\.(\d{4,10}))?$/); if(!m) return; S.lang=setLang(m[1]); if(S.join!==2) S.join=1; UI.joinCode=m[2]||''; save0();
@@ -914,11 +918,18 @@ const shLeft=(sh,k)=>{ const SD=NET.docs['op_shift/'+bizToday()]||{}; return myT
 function myCloseDue(m){ if(!m||!(isCash()||role()==='ops')) return null; const C=dayCalc(m.td), cl=col('op_close').filter(d=>d.signed);
   for(let ti=0;ti<TILL.length;ti++){ const x=TILL[ti]; if(C.till[ti]!==m.r.n||x[0]!==m.sh) continue; const cd=x[0]==='N'?addD(m.td,1):m.td; return {sh:x[0],name:L.shifts[ti][1],done:cl.some(d=>d.date===cd&&d.shift===x[0])}; } return null; }
 /* قراءة الموقع: أول قراءة داخل المباني تكون كثيرًا تقريبية (من أبراج الشبكة) فتبعد عشرات الأمتار والجوال في مكانه.
-   نتابع القراءات حتى تبلغ الدقة 25 مترًا أو تمضي 12 ثانية، ثم نرسل أدقّها. قاعدة المسافة في الخدمة لا تتغير. */
-function bestPos(ok,err){ const g=navigator.geolocation; let best=null, done=false, id=null;
+   القراءة تبدأ مسبقًا عند فتح الماسح (posWarm). تُرسل فورًا إذا كانت داخل المسافة المسموحة أو بلغت دقتها 25 مترًا؛ وإلا نتابع حتى 6 ثوانٍ ونرسل أفضلها. قاعدة المسافة في الخدمة لا تتغير. */
+function distM(a,b,c,d){ const p=Math.PI/180, x=Math.sin((c-a)*p/2), y=Math.sin((d-b)*p/2), h=x*x+Math.cos(a*p)*Math.cos(c*p)*y*y; return 2*6371000*Math.asin(Math.sqrt(h)); }
+const inSub=p=>{ const c=NET.docs['op_cfg/att']; return !!(c&&c.lat!=null&&p.coords.accuracy<=150&&distM(+c.lat,+c.lng,p.coords.latitude,p.coords.longitude)<=(+c.radius||100)); };
+let WARM=null;
+function posCool(){ if(WARM){ try{ navigator.geolocation.clearWatch(WARM.id); }catch(e){} clearTimeout(WARM.tm); WARM=null; } }
+function posWarm(){ if(!navigator.geolocation||WARM) return; const w=WARM={p:null,at:0,id:null,tm:setTimeout(posCool,60000)};
+  try{ w.id=navigator.geolocation.watchPosition(p=>{ if(!w.p||p.coords.accuracy<=w.p.coords.accuracy||Date.now()-w.at>15000){ w.p=p; w.at=Date.now(); } },()=>{},{enableHighAccuracy:true,timeout:20000,maximumAge:0}); }catch(e){ WARM=null; } }
+function bestPos(ok,err,good){ const g=navigator.geolocation; let best=null, done=false, id=null; const fine=p=>p.coords.accuracy<=25||(good&&good(p));
+  if(WARM&&WARM.p&&Date.now()-WARM.at<20000){ best=WARM.p; if(fine(best)){ posCool(); ok(best); return; } } posCool();
   const fin=()=>{ if(done) return; done=true; clearTimeout(tm); try{ if(id!=null) g.clearWatch(id); }catch(e){} best?ok(best):err(); };
-  const tm=setTimeout(fin,12000);
-  try{ id=g.watchPosition(p=>{ if(done) return; if(!best||p.coords.accuracy<best.coords.accuracy) best=p; if(best.coords.accuracy<=25) fin(); },()=>{ if(!best) fin(); },{enableHighAccuracy:true,timeout:20000,maximumAge:0}); }catch(e){ fin(); } }
+  const tm=setTimeout(fin,6000);
+  try{ id=g.watchPosition(p=>{ if(done) return; if(!best||p.coords.accuracy<best.coords.accuracy||(good&&good(p)&&!good(best))) best=p; if(fine(best)) fin(); },()=>{ if(!best) fin(); },{enableHighAccuracy:true,timeout:20000,maximumAge:0}); }catch(e){ fin(); } }
 function gateOf(r,si){ if(!SVC()||!S.pin||!S.me||isPartner()||role()==='guest'||DEMO.on||!NET.since) return ''; const k=LK();
   if(k.prof&&!profDone(myProf())&&si<0&&!['me','more','guide','coffee','sub'].includes(r)) return 'prof';
   if(k.att&&!isBoss()&&['daily','close'].includes(r)){ const m=myShift(), now=Date.now(); if(m&&now>=m.s&&now<m.e&&!attOpen()) return 'att'; }
@@ -1663,7 +1674,7 @@ function vCoffee(){
   const c=L.coffee.find(x=>x.id===UI.cf);
   return `<button class="back" data-go="more"><span class="arr">‹</span> ${L.ui.tabs.more}</button><div class="rvhead"><h1>${t('coffeeTitle')}</h1></div>
    <div class="ctiles ${UI.anim?'anim':''}">${L.coffee.map((x,i)=>`<button class="ctile" data-ct="${x.id}" aria-pressed="${x.id===UI.cf}" style="--i:${i}"><span class="nd">${ic(CIC[x.id]||'cup')}</span><b>${x.title}</b></button>`).join('')}</div>
-   ${c?`<div class="card" id="cbody" style="animation:rise .25s ease both"><h2>${c.title}</h2><div style="margin-top:8px">${c.body}</div></div>`:''}`;
+   ${c?`<div class="card" id="cbody" style="animation:rise .1s ease both"><h2>${c.title}</h2><div style="margin-top:8px">${c.body}</div></div>`:''}`;
 }
 function vSub(){
   const ul=a=>`<ul class="plain" style="margin-top:0">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
@@ -1846,7 +1857,7 @@ function render(){
 }
 function go(id){ if(route()===id){ render(); } else { location.hash=id; } window.scrollTo(0,0); }
 window.addEventListener('hashchange',()=>{ attRoute(); const run=()=>{ RV.anim=true; UI.anim=true; UI.help=false; UI.cf=''; RV.sug=null; render(); window.scrollTo(0,0); };
-  if(document.startViewTransition&&!DEMO.on&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){ try{ document.startViewTransition(run); return; }catch(e){} } run(); });
+  run(); });
 function sure(el,key){ if(el.dataset.sure) return true; el.dataset.sure='1'; el.textContent=t(key); return false; }
 
 document.addEventListener('click',e=>{
@@ -2166,7 +2177,10 @@ let deferred=null;
 function standalone(){ return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; render(); });
 window.addEventListener('appinstalled',()=>{ deferred=null; render(); });
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}); }
+if('serviceWorker' in navigator){ const had=!!navigator.serviceWorker.controller; let rl=false;
+  /* نسخة جديدة من التطبيق: تُحمَّل كاملة في الخلفية ثم تُعرض فورًا، إلا إذا كان الموظف يكتب أو يوقّع أو يمسح */
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!had||rl) return; rl=true; const go=()=>{ const a=document.activeElement; if((a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.value)||SIG.dirty||$('#scan')||route()==='close'){ setTimeout(go,3000); return; } location.reload(); }; go(); });
+  navigator.serviceWorker.register('sw.js',{scope:'./'}).then(reg=>{ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') reg.update().catch(()=>{}); }); }).catch(()=>{}); }
 attRoute(); joinRoute();
 if(!S.pin) rosterV3();
 render();

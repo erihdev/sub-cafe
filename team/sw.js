@@ -1,15 +1,20 @@
 // تطبيق فريق صُب: يحفظ الصفحة على الجوال لتعمل بلا إنترنت، ويعرض الإشعارات والتطبيق مغلق (للمدير التشغيلي والشركاء).
-const C='sub-team-v14', PINC='sub-team-pin';
+const C='sub-team-v15', PINC='sub-team-pin';
 const API='https://script.google.com/macros/s/AKfycbyLF3MAe7sq1LGwAxI1lY5V63UiTcRdT2fR9Y8SJiLPDJ-jz7c8Yyw8yud5NZxa8H00/exec';
 const FILES=['./','index.html','lang-en.js','lang-ar.js','lang-bn.js','qr-make.js','qr-read.js','tour.js','manifest.webmanifest','../brand/logo.svg','../icon-192.png','../icon-512.png','../icon-180.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting();});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('sub-team-')&&x!==C&&x!==PINC).map(x=>caches.delete(x)))));self.clients.claim();});
+// السرعة: كل الملفات تُحمَّل مرة واحدة عند تثبيت النسخة ثم تُعرض من المحفوظ فورًا بلا انتظار الشبكة. نسخة جديدة = اسم مخزن جديد، تُحمَّل كاملة ثم تُعرض.
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('sub-team-')&&x!==C&&x!==PINC).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
+const ROOT=new URL('./',self.registration.scope).pathname;
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
-  e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{
-    if(r.ok||r.type==='opaque'){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));}
+  const u=new URL(e.request.url);
+  if(u.origin!==location.origin&&!/^fonts\.(googleapis|gstatic)\.com$/.test(u.host))return;
+  const page=e.request.mode==='navigate'&&(u.pathname===ROOT||u.pathname===ROOT+'index.html');
+  e.respondWith(caches.open(C).then(c=>(page?c.match('index.html'):c.match(e.request)).then(hit=>hit||fetch(e.request).then(r=>{
+    if(r.ok||r.type==='opaque')c.put(e.request,r.clone());
     return r;
-  }).catch(()=>caches.open(C).then(c=>c.match(e.request).then(r=>r||c.match('index.html')))));
+  }).catch(()=>c.match('index.html')))));
 });
 // نص الإشعار يُجلب من سجل صُب برمز صاحب الجوال المحفوظ على جهازه
 async function noticeText(){

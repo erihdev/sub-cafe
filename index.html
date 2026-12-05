@@ -1476,7 +1476,7 @@ let nameT;function resolveNames(){if(!user)return;clearTimeout(nameT);nameT=setT
 })();
 </script>
 
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js");});}
+<script>if("serviceWorker" in navigator){(function(){var had=!!navigator.serviceWorker.controller,rl=false;/* نسخة جديدة: تُحمَّل كاملة في الخلفية ثم تُعرض فورًا، إلا أثناء الكتابة أو التعديل */navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||rl)return;rl=true;(function go(){var a=document.activeElement;if((a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||document.body.classList.contains("editing")){setTimeout(go,3000);return;}location.reload();})();});navigator.serviceWorker.register("sw.js").then(function(reg){document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")reg.update().catch(function(){});});}).catch(function(){});})();}
 /* ===== ساعة الهيدر ===== */
 (function(){const tz={timeZone:'Asia/Riyadh'};const mk=(l,o)=>{try{return new Intl.DateTimeFormat(l,Object.assign({},tz,o));}catch(e){return null;}};
  const fT=mk('ar-u-nu-latn',{hour:'numeric',minute:'2-digit'}),fW=mk('ar-u-nu-latn',{weekday:'short',day:'numeric',month:'long'}),fH=mk('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'});

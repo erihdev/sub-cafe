@@ -354,7 +354,7 @@ jobs:{"all": {"start": ["My uniform is clean and I am wearing my work card.", "I
  locWeak:"The location signal is weak. Move near the door or a window and try again.",
  attInOk:"Checked in at {t}",
  attOutOk:"Checked out at {t} · you worked {h}",
- attFar:"You are outside Sub ({n} m away; your phone's reading is accurate to ±{a} m). You can only record from inside the cafe.",
+ rosConflict:"The schedule was changed from another device before your edit arrived, so the newer one was kept. Redo your edit if needed.", attFar:"You are outside Sub ({n} m away; your phone's reading is accurate to ±{a} m). You can only record from inside the cafe.",
  attBadCode:"This is not the current attendance code.",
  attNoCfg:"The attendance location is not set yet. Ask the operations manager.",
  attTooSoon:"You checked in a moment ago.",
