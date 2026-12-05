@@ -784,7 +784,8 @@ let flushing=false, syncing=false, lastRoster='', lastTrain='', lastDaily='', pu
 function put(path,data,op){ if(!S.pin||DEMO.on) return; op=op||'set'; if(op==='delete') delete NET.docs[path]; else NET.docs[path]=op==='update'?Object.assign({},NET.docs[path]||{},data):data; NET.q.push({op:op,path:path,data:data}); netSave(); flush(); }
 function flush(){ if(DEMO.on||flushing||!NET.q.length||!S.pin) return; flushing=true; const ws=NET.q.slice(0,20);
   call({op:'write',pin:S.pin,writes:ws}).then(r=>{ flushing=false; if(r&&r.ok){ NET.q=NET.q.slice(ws.length); netSave(); if(r.results.some(x=>!x.ok)){ toast(t('notAllowed')); NET.since=0; sync(); } else if(NET.q.length) flush(); } else if(r&&r.code==='bad_pin') logout(); else if(r&&DEVC[r.code]) devLock(r,S.pin); }).catch(()=>{ flushing=false; }); }
-function normRoster(r){ const o=ROSTER0(); o.staff=(r.staff||[]).filter(p=>p&&p.n).map(p=>({n:String(p.n),pos:p.pos||'',b:p.b||'',s:Number.isInteger(p.s)?p.s:12,a:Number.isInteger(p.a)?p.a:-1,nd:!!p.nd,k:String(p.k||''),d:(Array.isArray(p.d)?p.d:[]).concat(['','','','','','','']).slice(0,7).map(c=>['W','A','O'].includes(c)?c:'')}));
+/* مدة الدوام (h) ومدة البداية الثانية (ah) بأنصاف الساعات، من 4 إلى 12 ساعة: تُحفظان عند القراءة من السجل، وإلا رجع الموظف إلى 9 ساعات بعد أول إعادة فتح. */
+function normRoster(r){ const o=ROSTER0(), len=v=>Number.isInteger(v)&&v>=8&&v<=24; o.staff=(r.staff||[]).filter(p=>p&&p.n).map(p=>{ const q={n:String(p.n),pos:p.pos||'',b:p.b||'',s:Number.isInteger(p.s)?p.s:12,a:Number.isInteger(p.a)?p.a:-1,nd:!!p.nd,k:String(p.k||''),d:(Array.isArray(p.d)?p.d:[]).concat(['','','','','','','']).slice(0,7).map(c=>['W','A','O'].includes(c)?c:'')}; if(len(p.h)) q.h=p.h; if(len(p.ah)) q.ah=p.ah; return q; });
   if(r.till) Object.assign(o.till,r.till); if(r.ex&&typeof r.ex==='object') o.ex=r.ex; return o; }
 function pull(){ const pend={}; NET.q.forEach(w=>{ pend[w.path]=1; });
   const r=NET.docs['op_roster/main']; if(r&&Array.isArray(r.staff)&&!pend['op_roster/main']){ S.roster=normRoster(r); S.seeded=2; lastRoster=JSON.stringify(S.roster); }
@@ -828,9 +829,9 @@ const attMins=a=>a&&a.in&&a.out?netMins((a.out-a.in)/60000):0;
 const myAtts=()=>S.me?col('op_att').filter(a=>a.key===S.me.key).sort((a,b)=>(b.in||0)-(a.in||0)):[];
 const attOpen=()=>myAtts().find(a=>a.in&&!a.out&&Date.now()-a.in<20*3600000)||null;
 const attLast=()=>myAtts().find(a=>a.in&&Date.now()-a.in<20*3600000)||null;
-function attCard(){ if(!S.me||isPartner()||role()==='guest') return ''; const a=attLast(), ym=iso(new Date()).slice(0,7), mine=myAtts().filter(x=>String(x.date||'').slice(0,7)===ym), tot=mine.reduce((n,x)=>n+attMins(x),0), days=mine.filter(x=>x.in).length;
+function attCard(slim){ if(!S.me||isPartner()||role()==='guest') return ''; const a=attLast(), ym=iso(new Date()).slice(0,7), mine=myAtts().filter(x=>String(x.date||'').slice(0,7)===ym), tot=mine.reduce((n,x)=>n+attMins(x),0), days=mine.filter(x=>x.in).length;
   return `<div class="card att"><div class="hd2">${ic('clock')}<b>${t('attTitle')}</b>${a&&a.in?`<span class="tag ok">${t('attInAt',{t:hhmm(a.in)})}</span>`:''}${a&&a.out?`<span class="tag">${t('attOutAt',{t:hhmm(a.out)})}</span>`:''}${tourBtn('att',1)}</div>
-    <button class="btn ${a&&a.in&&!a.out?'ghost':''}" id="attScan">${ic('cam')}${t(a&&a.in&&!a.out?'attScanOut':'attScanIn')}</button>
+    ${slim?'':`<button class="btn ${a&&a.in&&!a.out?'ghost':''}" id="attScan">${ic('cam')}${t(a&&a.in&&!a.out?'attScanOut':'attScanIn')}</button>`}
     <div class="sgrid two"><div><b dir="ltr">${a?(a.out?hm(attMins(a)):hm((Date.now()-a.in)/60000)):'0:00'}</b><small>${t(a&&!a.out?'attRunning':'attTodayH')}</small></div><div><b dir="ltr">${hm(tot)}</b><small>${t('attMonthH',{n:days})}</small></div></div>
     ${mapBox()}
     ${mine.length?`<details class="fold inner"><summary>${ic('cal')}<b>${t('attMyDays')}</b></summary>${mine.map(x=>`<div class="trow"><b>${dfmt(x.date,{weekday:'short',day:'numeric',month:'short'})}</b><small>${hhmm(x.in)}${x.out?' – '+hhmm(x.out):''}</small><span class="tag ${x.out?'':'dk'}" dir="ltr">${x.out?hm(attMins(x)):t('attNoOut')}</span></div>`).join('')}</details>`:''}</div>`; }
@@ -840,10 +841,10 @@ const loadJs=src=>new Promise((res,rej)=>{ if(document.querySelector('script[dat
 function attScan(code){ if(!S.pin||!S.me){ UI.attCode=code; toast(t('attLogin')); return; } if(isPartner()){ toast(t('attStaffOnly')); return; }
   { const du=outDuties(); if(du.length){ dutySheet(du); return; } }
   if(!navigator.geolocation){ toast(t('locNo')); return; } toast(t('locWait'));
-  navigator.geolocation.getCurrentPosition(p=>{ call({op:'att',pin:S.pin,code:code,lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}).then(r=>{
+  bestPos(p=>{ call({op:'att',pin:S.pin,code:code,lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}).then(r=>{
       if(r&&r.ok){ toast(r.act==='in'?t('attInOk',{t:hhmm(r.at)}):t('attOutOk',{t:hhmm(r.at),h:hm(r.mins)})); sync().then(()=>render()); }
-      else toast(r&&r.code==='far'?t('attFar',{n:r.dist}):t(({weak_loc:'locWeak',need_loc:'locNo',bad_code:'attBadCode',no_cfg:'attNoCfg',too_soon:'attTooSoon',already:'attAlready'})[r&&r.code]||'notAllowed')); }).catch(()=>toast(t('noNet')));
-    },()=>toast(t('locNo')),{enableHighAccuracy:true,timeout:20000,maximumAge:0}); }
+      else toast(r&&r.code==='far'?t('attFar',{n:r.dist,a:Math.round(p.coords.accuracy)}):t(({weak_loc:'locWeak',need_loc:'locNo',bad_code:'attBadCode',no_cfg:'attNoCfg',too_soon:'attTooSoon',already:'attAlready'})[r&&r.code]||'notAllowed')); }).catch(()=>toast(t('noNet')));
+    },()=>toast(t('locNo'))); }
 const SCAN={stream:null,raf:0};
 function scanClose(){ cancelAnimationFrame(SCAN.raf); if(SCAN.stream){ SCAN.stream.getTracks().forEach(x=>x.stop()); SCAN.stream=null; } const o=$('#scan'); if(o) o.remove(); }
 function scanOpen(){ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast(t('scanNoCam')); return; }
@@ -899,7 +900,7 @@ const SVC=()=>!!(S.me&&S.me.v>=7);
 const LK=()=>Object.assign({att:0,out:1,prof:1},NET.docs['op_cfg/lock']||{});
 function vMe(forced){ if(!S.pin||!S.me) return `<div class="rvhead"><h1>${t('meTitle')}</h1></div><div class="card stack"><p>${t('loginNote')}</p><button class="btn" data-go="home">${t('loginTitle')}</button></div>`;
   const p=myProf(), pend=col('op_req').some(x=>x.type==='dev'&&x.key===S.me.key&&!x.st);
-  return `<div class="rvhead"><h1>${t('meTitle')}</h1></div>
+  return `${forced?'':`<button class="back" data-go="more"><span class="arr">‹</span> ${L.ui.tabs.more}</button>`}<div class="rvhead"><h1>${t('meTitle')}</h1></div>
    <div class="wh"><div class="who">${ic('user')}<b>${esc(S.me.name)}</b><span>${L.roles[S.me.role]||''}</span></div>${isPartner()?'':`<div class="whs"><small>${ic('phone')} ${t('meDev')}</small></div>`}</div>
    ${isPartner()||!SVC()?'':`${forced?`<div class="card lockc">${lock3d()}<p><b>${t('pfNeed')}</b></p></div>`:''}
    <div class="card stack" id="pfCard"><h3>${t('pfTitle')}</h3>
@@ -912,8 +913,14 @@ function myShift(){ const r=meRow(); if(!r) return null; const td=bizToday(), st
 const shLeft=(sh,k)=>{ const SD=NET.docs['op_shift/'+bizToday()]||{}; return myTasks(k).filter(x=>!SD[tkey(sh,x.id,k)]).length; };
 function myCloseDue(m){ if(!m||!(isCash()||role()==='ops')) return null; const C=dayCalc(m.td), cl=col('op_close').filter(d=>d.signed);
   for(let ti=0;ti<TILL.length;ti++){ const x=TILL[ti]; if(C.till[ti]!==m.r.n||x[0]!==m.sh) continue; const cd=x[0]==='N'?addD(m.td,1):m.td; return {sh:x[0],name:L.shifts[ti][1],done:cl.some(d=>d.date===cd&&d.shift===x[0])}; } return null; }
+/* قراءة الموقع: أول قراءة داخل المباني تكون كثيرًا تقريبية (من أبراج الشبكة) فتبعد عشرات الأمتار والجوال في مكانه.
+   نتابع القراءات حتى تبلغ الدقة 25 مترًا أو تمضي 12 ثانية، ثم نرسل أدقّها. قاعدة المسافة في الخدمة لا تتغير. */
+function bestPos(ok,err){ const g=navigator.geolocation; let best=null, done=false, id=null;
+  const fin=()=>{ if(done) return; done=true; clearTimeout(tm); try{ if(id!=null) g.clearWatch(id); }catch(e){} best?ok(best):err(); };
+  const tm=setTimeout(fin,12000);
+  try{ id=g.watchPosition(p=>{ if(done) return; if(!best||p.coords.accuracy<best.coords.accuracy) best=p; if(best.coords.accuracy<=25) fin(); },()=>{ if(!best) fin(); },{enableHighAccuracy:true,timeout:20000,maximumAge:0}); }catch(e){ fin(); } }
 function gateOf(r,si){ if(!SVC()||!S.pin||!S.me||isPartner()||role()==='guest'||DEMO.on||!NET.since) return ''; const k=LK();
-  if(k.prof&&!profDone(myProf())&&si<0&&!['me','guide','coffee','sub'].includes(r)) return 'prof';
+  if(k.prof&&!profDone(myProf())&&si<0&&!['me','more','guide','coffee','sub'].includes(r)) return 'prof';
   if(k.att&&!isBoss()&&['daily','close'].includes(r)){ const m=myShift(), now=Date.now(); if(m&&now>=m.s&&now<m.e&&!attOpen()) return 'att'; }
   return ''; }
 function vLockAtt(){ return `<div class="rvhead"><h1>${t('lkAttTitle')}</h1></div><div class="card stack lockc">${lock3d()}<p>${t('lkAttNote')}</p><button class="btn" data-duscan="1">${ic('cam')}${t('attScanIn')}</button></div>`; }
@@ -942,11 +949,12 @@ function mapBox(){ if(!SVC()||!S.pin||!S.me||isPartner()) return ''; const m=UI.
     <line class="mln" x1="100" y1="100" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><circle class="mpu" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9"/><circle class="mme" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/></svg><span class="mcafe">${ic('coffee')}</span></div>
     <p class="mpt"><b>${t(inn?'mpIn':'mpOut',{d:m.dist,m:m.max})}</b></p><button class="btn lite" id="mapGo">${ic('pin')}${t('mpAgain')}</button></div>`; }
 function mapAsk(){ if(!navigator.geolocation){ toast(t('locNo')); return; } toast(t('locWait'));
-  navigator.geolocation.getCurrentPosition(p=>{ call({op:'where',pin:S.pin,lat:p.coords.latitude,lng:p.coords.longitude}).then(r=>{ if(r&&r.ok){ UI.map={dist:r.dist,max:r.max,brg:r.brg}; const y=window.scrollY; render(); window.scrollTo(0,y); } else toast(t(r&&r.code==='no_cfg'?'attNoCfg':'notAllowed')); }).catch(()=>toast(t('noNet'))); },()=>toast(t('locNo')),{enableHighAccuracy:true,timeout:20000,maximumAge:0}); }
+  bestPos(p=>{ call({op:'where',pin:S.pin,lat:p.coords.latitude,lng:p.coords.longitude}).then(r=>{ if(r&&r.ok){ UI.map={dist:r.dist,max:r.max,brg:r.brg}; const y=window.scrollY; render(); window.scrollTo(0,y); } else toast(t(r&&r.code==='no_cfg'?'attNoCfg':'notAllowed')); }).catch(()=>toast(t('noNet'))); },()=>toast(t('locNo'))); }
 /* لوحة التشغيل: ملفات الموظفين وإعداد الأقفال */
 function profBoard(){ if(!isBoss()||!SVC()) return ''; const team=Object.keys(NET.docs).filter(k=>k.indexOf('op_team/')===0&&NET.docs[k]).map(k=>({id:k.slice(8),name:NET.docs[k].name})), k=LK();
-  return `<div class="card stack" id="pfBoard"><h3>${t('pbTitle')}</h3>${team.length?team.map(m=>{ const p=NET.docs['op_prof/'+m.id]; return `<details class="fold inner"><summary>${ic('idc')}<b>${esc(m.name||'')}</b>${profDone(p)?'':`<i>!</i>`}</summary>${p?PROF.map(f=>`<div class="trow"><small>${t(f[1])}</small><b ${f[2]==='tel'?'dir="ltr"':''}>${esc(p[f[0]]||'—')}</b></div>`).join(''):`<p class="note">${t('pbNone')}</p>`}</details>`; }).join(''):`<p>${t('nothingYet')}</p>`}</div>
-   <div class="card stack" id="lkCard"><h3>${ic('lock')} ${t('lkTitle')}</h3>${[['prof','lkProf'],['att','lkAtt'],['out','lkOut']].map(x=>`<label class="check"><input type="checkbox" data-lk="${x[0]}" ${k[x[0]]?'checked':''}><span>${t(x[1])}</span></label>`).join('')}<p class="note">${t('lkNote')}</p></div>${taskBoard()}`; }
+  return `<div class="card stack" id="pfBoard"><h3>${t('pbTitle')}</h3>${team.length?team.map(m=>{ const p=NET.docs['op_prof/'+m.id]; return `<details class="fold inner"><summary>${ic('idc')}<b>${esc(m.name||'')}</b>${profDone(p)?'':`<i>!</i>`}</summary>${p?PROF.map(f=>`<div class="trow"><small>${t(f[1])}</small><b ${f[2]==='tel'?'dir="ltr"':''}>${esc(p[f[0]]||'—')}</b></div>`).join(''):`<p class="note">${t('pbNone')}</p>`}</details>`; }).join(''):`<p>${t('nothingYet')}</p>`}</div>`; }
+/* الإعدادات: الأقفال ومهام الوظائف (كانت تحت «الفريق») */
+function cfgBoard(){ if(!isBoss()||!SVC()) return ''; const k=LK(); return `<div class="card stack" id="lkCard"><h3>${ic('lock')} ${t('lkTitle')}</h3>${[['prof','lkProf'],['att','lkAtt'],['out','lkOut']].map(x=>`<label class="check"><input type="checkbox" data-lk="${x[0]}" ${k[x[0]]?'checked':''}><span>${t(x[1])}</span></label>`).join('')}<p class="note">${t('lkNote')}</p></div>${taskBoard()}`; }
 /* المستودع من مواد المنيو: كل مادة مسجّلة في «المواد وأسعارها» تصير صنفًا في المستودع بكمية صفر، مرتبطًا بها */
 const ingUnit=u=>u==='kg'?[t('uG'),t('uKg'),1000]:u==='l'?[t('uMl'),t('uL'),1000]:u==='m'?[t('uMm'),t('uM'),1000]:u==='pc'?[t('uPc'),'',0]:[String(u||'').trim(),'',0];
 /* صرف حسب المبيعات: عدد ما بيع من كل منتج، والخدمة تخصم ما في وصفته من الأصناف المرتبطة */
@@ -1156,15 +1164,16 @@ function sdocBoard(){ const team=col('op_team').sort((a,b)=>String(a.name).local
 function supView(){ const a=col('op_sup').sort((x,y)=>String(x.name).localeCompare(String(y.name),L.locale));
   return `<div class="card">${a.length?a.map(x=>`<div class="mrow2"><div class="hd2"><b>${esc(x.name||'')}</b>${x.phone?`<span class="tag" dir="ltr">${esc(x.phone)}</span>`:''}</div>${x.what?`<small class="note">${esc(x.what)}</small>`:''}<div class="hd2"><button class="mini" data-supdel="${esc(x.id)}">${t('remove')}</button></div></div>`).join(''):`<p>${t('supNone')}</p>`}</div>
    <div class="card stack"><h3>${t('supAdd')}</h3><input class="txt" data-sup="name" maxlength="60" placeholder="${t('supName')}" value="${esc(SUPF.name)}"><input class="txt" data-sup="what" maxlength="120" placeholder="${t('supWhat')}" value="${esc(SUPF.what)}"><input class="txt" data-sup="phone" inputmode="tel" dir="ltr" maxlength="20" placeholder="${t('supPhone')}" value="${esc(SUPF.phone)}"><button class="btn" id="supGo">${t('supSave')}</button></div>`; }
-function myCard(){ if(!S.pin) return ''; const r=meRow(), td=bizToday(), C=dayCalc(td); let h=attCard()+alertsCard()+notesCard(true);
+function myCard(){ if(!S.pin) return ''; const r=meRow(), td=bizToday(), C=dayCalc(td); let h=alertsCard()+attCard(!DEMO.on&&/dnow" data-duscan/.test(dutyCard()))+notesCard(true);
   if(r){ const days=[0,1,2,3,4,5,6].map(i=>addD(td,i));
     h+=`<div class="card stack"><h3>${t('mySched')}</h3><div class="myw">${days.map((d,i)=>{ const st=startOn(r,d), c=eff(r,d); return `<button class="myd ${st!=null?'p'+perOf(st):''} ${i===0?'td':''}" data-rgo="${d}"><small>${L.days[wd(d)]} ${D0(d).getDate()}</small>${st!=null?`<b>${fmtT(st,true)}</b><small>${fmtT(st+lenOn(r,d),true)}</small>`:`<b class="off">${c==='O'?L.show.O:'·'}</b>`}</button>`; }).join('')}</div>
-      ${r.b?`<p class="note">${t('breakHour')}: ${esc(r.b)}</p>`:''}
-      ${TILL.map((x,ti)=>C.till[ti]===r.n?`<button class="linkrow" data-go="close">${ic('cash')}<b>${t('youClose',{s:L.shifts[ti][1],t:fmtT(x[2])})}</b>${ic('chev','arr')}</button>`:'').join('')}</div>`; }
-  if(S.roster.staff.length) h+=`<div class="card"><h3>${t('whoCloses')}</h3>${TILL.map((x,ti)=>{ const cd=x[0]==='N'?addD(td,1):td, sent=col('op_close').some(d=>d.signed&&d.date===cd&&d.shift===x[0]);
+      ${r.b?`<p class="note">${t('breakHour')}: ${esc(r.b)}</p>`:''}</div>`; }
+  if(S.roster.staff.length&&(isBoss()||DEMO.on)) h+=`<div class="card"><h3>${t('whoCloses')}</h3>${TILL.map((x,ti)=>{ const cd=x[0]==='N'?addD(td,1):td, sent=col('op_close').some(d=>d.signed&&d.date===cd&&d.shift===x[0]);
       return `<div class="trow">${ic(PIC[x[0]])}<b>${esc(C.till[ti]||t('noCash'))}</b><small>${L.shifts[ti][1]} · ${fmtT(x[2])}</small>${isBoss()||C.till[ti]===(r&&r.n)?`<span class="tag ${sent?'ok':''}">${t(sent?'sentWord':'notSent')}</span>`:''}</div>`; }).join('')}</div>`;
-  h+=reqCard()+issCard();
+  h+=askCards();
   return h; }
+function askCards(){ if(!S.me||isPartner()||role()==='guest') return ''; const busy=REQ.open||ISS.open||DEMO.on||reqMine().length||reqForMe().length||col('op_issue').some(x=>x.key===S.me.key);
+  return busy?reqCard()+issCard():`<div class="card stack" id="askCard"><h3>${t('asks')}</h3><div class="row"><button class="btn ghost" id="rqOpen" style="flex:1 1 140px">${ic('cal')}${t('asksOff')}</button><button class="btn ghost" id="isOpen" style="flex:1 1 140px">${ic('alert')}${t('asksIss')}</button></div></div>`; }
 /* لوحة التوقيع بالإصبع */
 const SIG={dirty:false,cv:null};
 const sigPad=()=>`<div class="sig"><canvas id="sig" width="600" height="200" aria-label="${t('signHere')}"></canvas><button class="x" id="sigClr">${t('clearSign')}</button></div>`;
@@ -1241,7 +1250,7 @@ function vClose(){
 function workHero(){ if(!S.pin||!S.me) return ''; const r=meRow(), td=bizToday(), C=dayCalc(td), row=r?C.rows.find(x=>x.p===r):null, st=r?startOn(r,td):null;
   const now=new Date(), ns=now.getHours()*2+now.getMinutes()/30, np=ns>=12?ns:ns+48, on=row&&row.segs.some(g=>np>=g[0]&&np<g[1]), nx=row&&row.segs.find(g=>g[0]>np);
   const state=!r?'':on?t('onNow'):nx&&nx[2]===0?t('rvStarts',{t:fmtT(nx[0],true)}):st!=null?t('rvDone'):'';
-  return `<div class="wh"><div class="who">${ic('user')}<b>${esc(S.me.name)}</b><span>${L.roles[S.me.role]||''}</span><i class="${NET.q.length?'pend':''}" title="${t(NET.q.length?'pending':'synced')}"></i>${isPartner()||!SVC()?'':`<button class="whme" data-go="me" aria-label="${t('meOpen')}">${ic('idc')}${profDone(myProf())?'':'<u></u>'}</button>`}</div>
+  return `<div class="wh"><div class="who">${ic('user')}<b>${esc(S.me.name)}</b><span>${L.roles[S.me.role]||''}</span><i class="${NET.q.length?'pend':''}" title="${t(NET.q.length?'pending':'synced')}"></i></div>
     ${r?`<div class="whs"><small>${t('whToday')}</small><b>${st!=null?fmtT(st)+' – '+fmtT(st+lenOn(r,td)):t('whOff')}</b>${state?`<span class="tag ${on?'ok':''}">${state}</span>`:''}</div>`:isPartner()?'':`<div class="whs"><small>${t('whNoRow')}</small></div>`}</div>`; }
 function vHome(){
   let h='';
@@ -1251,11 +1260,22 @@ function vHome(){
   }
   h+=joinCard();
   if(UI.dev&&!S.pin) return h+devCard();
-  h+=S.pin&&S.me?workHero()+(role()!=='guest'&&canPush()&&!S.pushOn&&S.join!==1?`<button class="btn ghost" id="bellBtn">${ic('bell')}${t('bellBtn')}</button>`:'')
+  h+=S.pin&&S.me?workHero()
     :`<div class="card stack"><h3>${t('loginTitle')}</h3><div class="row"><input class="txt" id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="${t('pinPh')}" style="flex:2 1 150px"><button class="btn" id="pinGo" style="flex:1 1 90px">${t('loginBtn')}</button></div></div>`;
   h+=dutyCard();
   h+=myCard();
-  if(isBoss()) h+=`<button class="linkrow" data-go="board">${ic('chart')}<b>${t('adminTitle')}</b>${ic('chev','arr')}</button>`;
+  if(S.pin&&S.me&&role()!=='guest'&&canPush()&&!S.pushOn&&S.join!==1) h+=`<button class="linkrow" id="bellBtn">${ic('bell')}<b>${t('bellBtn')}</b>${ic('chev','arr')}</button>`;
+  return h;
+}
+/* «المزيد»: كل ما ليس عمل اليوم في قائمة واحدة مرتّبة: الحساب، المرجع والتدريب، إعدادات التطبيق */
+function vMore(){ const inn=!!(S.pin&&S.me), cur=document.documentElement.lang, row=(go,icn,tx,x)=>`<button class="linkrow" data-go="${go}">${ic(icn)}<b>${tx}</b>${x||''}${ic('chev','arr')}</button>`;
+  let h=`<div class="rvhead"><h1>${L.ui.tabs.more}</h1></div>`;
+  if(inn) h+=`<div class="wh"><div class="who">${ic('user')}<b>${esc(S.me.name)}</b><span>${L.roles[S.me.role]||''}</span></div></div>${isPartner()||!SVC()?'':row('me','idc',t('meOpen'),profDone(myProf())?'':`<span class="tag dk">${t('pfTodo')}</span>`)}`;
+  h+=`<p class="lbl mgl">${t('moreRef')}</p>${row('menu','cup',t('menuTitle'))}${row('guide','star',t('moreTrain'))}${row('coffee','coffee',t('coffeeTitle'))}${row('sub','user',t('aboutTitle'))}`;
+  h+=`<p class="lbl mgl">${t('moreApp')}</p><div class="card stack"><span class="lbl">${t('moreLang')}</span><div class="seg">${LANGS.map(x=>`<button data-lang="${x[0]}" aria-pressed="${x[0]===cur}">${x[2]}</button>`).join('')}</div>
+    ${inn&&role()!=='guest'&&canPush()&&!S.pushOn?`<button class="btn ghost" id="bellBtn">${ic('bell')}${t('bellBtn')}</button>`:''}
+    <div class="stack" id="inst"><button class="btn ghost" id="instBtn" hidden>${ic('phone')}${t('installBtn')}</button>
+    <details class="fold"><summary>${ic('phone')}<b>${t('installTitle')}</b></summary><p>${t('installAndroid')}</p><p>${t('installIphone')}</p><p class="note">${t('savedHere')}</p></details></div></div>`;
   return h;
 }
 /* الدليل: كل ما هو تعلّم وشرح في صفحة واحدة، خارج صفحات العمل: التدريب، الشروح المتحركة، طريقة استخدام كل قسم، مرجع القهوة، عن صُب، التثبيت */
@@ -1265,7 +1285,7 @@ function vGuide(){
     ['tabs.roster',[t('weekNote'),t('rvCellCap'),t('shDayTip'),t('minNote'),t('hsNote'),t('dlNote'),t('tailNote'),t('rvMonthCap'),t('nineHours')].concat(RO()?[]:[t('rvTapCell'),t('dayNote'),t('teamNote'),L.shiftNote])]]
     .concat(isBoss()?[['tabs.store',[t('howStoreQty'),t('packNote')]],['adminTitle',[t('attCfgNote'),t('sdNote'),t('invNote')]]]:[]);
   const nm=k=>k.indexOf('tabs.')===0?L.ui.tabs[k.slice(5)]:t(k);
-  let h=`<div class="rvhead"><h1>${t('guideTitle')}</h1></div>`;
+  let h=`<button class="back" data-go="more"><span class="arr">‹</span> ${L.ui.tabs.more}</button><div class="rvhead"><h1>${t('guideTitle')}</h1></div>`;
   if(!S.name){ h+=`<div class="card stack"><h2>${t('welcome')}</h2><p>${t('writeName')}</p>
       <input class="txt" id="nm" autocomplete="given-name" placeholder="${t('yourName')}" maxlength="30">
       <button class="btn" id="nmGo">${t('start')}</button></div>`; }
@@ -1277,14 +1297,10 @@ function vGuide(){
       <span class="nb"><strong>${st.title}</strong><span class="dots">${Array.from({length:r.n},(_,x)=>`<i class="${S.checks[id+'.'+x]?'on':''}"></i>`).join('')}</span></span><span class="nk">${r.k}/${r.n}</span></button>`; }).join('')+`</div>`;
   h+=toursCard();
   h+=`<div class="card howc"><h3>${t('howTitle')}</h3>${how.map(x=>`<details class="fold"><summary><b>${nm(x[0])}</b></summary>${x[1].filter(Boolean).map(P).join('')}</details>`).join('')}</div>`;
-  h+=`<button class="linkrow" data-go="coffee">${ic('cup')}<b>${t('coffeeTitle')}</b>${ic('chev','arr')}</button>`;
-  h+=`<button class="linkrow" data-go="sub">${ic('user')}<b>${t('aboutTitle')}</b>${ic('chev','arr')}</button>`;
   h+=`<button class="linkrow" data-pdf="train">${ic('pdf')}<b>${t('trainTitle')} · ${t('pdfBtn')}</b>${ic('chev','arr')}</button>`;
-  h+=`<div class="stack" id="inst"><button class="btn ghost" id="instBtn" hidden>${ic('phone')}${t('installBtn')}</button>
-    <details class="fold"><summary>${ic('phone')}<b>${t('installTitle')}</b></summary><p>${t('installAndroid')}</p><p>${t('installIphone')}</p><p class="note">${t('savedHere')}</p></details></div>`;
   return h;
 }
-function vMenu(){ const m=menuCard(); return `<div class="rvhead"><h1>${t('menuTitle')}</h1></div>${m||`<div class="card"><p>${t('menuNone')}</p></div>`}`; }
+function vMenu(){ const m=menuCard(); return `<button class="back" data-go="more"><span class="arr">‹</span> ${L.ui.tabs.more}</button><div class="rvhead"><h1>${t('menuTitle')}</h1></div>${m||`<div class="card"><p>${t('menuNone')}</p></div>`}`; }
 function flStep(n){ const i=IDS.indexOf(route()); if(i<0||UI.tab!=='learn') return; const N=L.stages[i].learn.length+1, v=UI.li+n; if(v<0) return;
   if(v>=N) UI.tab='do'; else { UI.li=v; UI.fd=n; UI.fin=true; }
   const y=window.scrollY; render(); window.scrollTo(0,y); }
@@ -1463,7 +1479,7 @@ function demoOff(){ if(!DEMO.on) return; const b=DEMO.bak; S=b.S; NET=b.NET; PIC
 function demoShow(st){ if(!DEMO.on) return null; demoBase(); if(st.pre) st.pre(); try{ history.replaceState(null,'',location.pathname+location.search+'#'+(st.go||'home')); }catch(e){ return null; } UI.anim=false; RV.anim=false; render();
   let el=st.card?cardOf(st.card):st.sel?document.querySelector(st.sel):null; if(el&&st.up) el=el.closest(st.up)||el; return el&&el.getClientRects().length?el:null; }
 const LIVE={
- start:[{sel:'#lang'},{pre:()=>{ S.pin=''; S.me=null; },sel:'#pinIn',up:'.card',tap:'#pinGo'},{sel:'#nav',dock:'top'},{go:'guide',sel:'#inst'},{sel:'#bellBtn',tap:'#bellBtn'}],
+ start:[{sel:'#lang'},{pre:()=>{ S.pin=''; S.me=null; },sel:'#pinIn',up:'.card',tap:'#pinGo'},{sel:'#nav',dock:'top'},{go:'more',sel:'#inst'},{sel:'#bellBtn',tap:'#bellBtn'}],
  att:[null,{pre:()=>{ delete NET.docs['op_att/'+bizToday()+'_'+S.me.key]; },sel:'#attScan',tap:'#attScan'},null,{sel:'.att .hd2'},{sel:'.att .sgrid'}],
  train:[{go:'guide',sel:'.path'},{go:'s1',pre:()=>{ UI.sid='s1'; UI.tab='learn'; UI.li=0; },sel:'.flash',tap:'[data-fl="1"]'},{go:'s1',pre:()=>{ UI.sid='s1'; UI.tab='do'; },sel:'#view .card'},{go:'s1',pre:()=>{ UI.sid='s1'; UI.tab='test'; },sel:'[data-sign]',up:'.card',tap:'[data-sign]'},{go:'guide',sel:'[data-pdf="train"]'}],
  daily:[{go:'daily',sel:'[data-dsh]',up:'.seg'},{go:'daily',sel:'#view .card'},{go:'daily',sel:'.rvhead'}],
@@ -1645,14 +1661,14 @@ function vRoster(){
 function rvStep(n){ if(RV.mode==='team') return; if(RV.mode==='month'){ const d=D0(RV.date); d.setDate(1); d.setMonth(d.getMonth()+n); RV.date=iso(d); } else RV.date=addD(RV.date,RV.mode==='day'?n:7*n); RV.anim=true; render(); }
 function vCoffee(){
   const c=L.coffee.find(x=>x.id===UI.cf);
-  return `<button class="back" data-go="guide"><span class="arr">‹</span> ${L.ui.tabs.guide}</button><div class="rvhead"><h1>${t('coffeeTitle')}</h1></div>
+  return `<button class="back" data-go="more"><span class="arr">‹</span> ${L.ui.tabs.more}</button><div class="rvhead"><h1>${t('coffeeTitle')}</h1></div>
    <div class="ctiles ${UI.anim?'anim':''}">${L.coffee.map((x,i)=>`<button class="ctile" data-ct="${x.id}" aria-pressed="${x.id===UI.cf}" style="--i:${i}"><span class="nd">${ic(CIC[x.id]||'cup')}</span><b>${x.title}</b></button>`).join('')}</div>
    ${c?`<div class="card" id="cbody" style="animation:rise .25s ease both"><h2>${c.title}</h2><div style="margin-top:8px">${c.body}</div></div>`:''}`;
 }
 function vSub(){
   const ul=a=>`<ul class="plain" style="margin-top:0">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   const hasMenu=false, sv='about';
-  return `<button class="back" data-go="guide"><span class="arr">‹</span> ${L.ui.tabs.guide}</button><div class="rvhead"><h1>${t('aboutTitle')}</h1></div>
+  return `<button class="back" data-go="more"><span class="arr">‹</span> ${L.ui.tabs.more}</button><div class="rvhead"><h1>${t('aboutTitle')}</h1></div>
    ${hasMenu&&sv!=='all'?`<div class="seg rv">${[['menu','menuTitle'],['about','aboutTitle']].map(x=>`<button data-sv="${x[0]}" aria-pressed="${sv===x[0]}">${t(x[1])}</button>`).join('')}</div>`:''}
    ${sv!=='about'?menuCard():''}${sv==='menu'?'':`
    <div class="card"><h3>${t('cups')}</h3><div class="cupsv ${UI.anim?'anim':''}">${L.ui.cupRows.map((r,i)=>{ const oz=parseFloat(r[0])||8; return `<div class="cupv" style="--i:${i}"><span class="cup" style="width:${(20+oz*2.4).toFixed(0)}px;height:${(24+oz*3.2).toFixed(0)}px"></span><b>${r[0]}</b><small>${r[1]}</small></div>`; }).join('')}</div></div>
@@ -1676,7 +1692,8 @@ const fq=n=>{ const v=Math.round((+n||0)*1000)/1000; return String(v); };
 const dtime=ts=>{ try{ return new Date(ts).toLocaleString(L.locale,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } };
 const dlong=ts=>{ try{ return new Date(ts).toLocaleString(L.locale,{year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } };
 const KIND=()=>({in:t('stIn'),out:t('stOut'),count:t('stCount')});
-function vStore(){
+function vStore(){ return (S.pin&&isBoss()?`<button class="back" data-go="board"><span class="arr">‹</span> ${L.ui.tabs.board}</button>`:'')+vStore0(); }
+function vStore0(){
   if(!S.pin) return `<div class="rvhead"><h1>${t('storeTitle')}</h1></div><div class="card stack"><p>${t('loginNote')}</p><button class="btn" data-go="home">${t('loginTitle')}</button></div>`;
   if(!isBoss()) return `<div class="rvhead"><h1>${t('storeTitle')}</h1></div><div class="card"><p>${t('storeOps')}</p></div>`;
   const items=col('op_stock').sort((a,b)=>String(a.name).localeCompare(String(b.name),L.locale)), isLow=i=>(+i.min||0)>0&&(+i.qty||0)<=+i.min, lows=items.filter(isLow), r=role();
@@ -1747,14 +1764,24 @@ function safeCard(){ const unc=col('op_drawer').filter(d=>!d.recv).sort((a,b)=>(
 /* لوحة التشغيل: للمدير التشغيلي والشركاء */
 const ADM={staff:null,busy:false,pics:{},edit:'',dep:''};
 function admLoad(){ if(!isPartner()||ADM.busy) return; ADM.busy=true; call({op:'staff',pin:S.pin,act:'list'}).then(r=>{ ADM.busy=false; if(r&&r.ok){ ADM.staff=r.staff; if(route()==='board') render(); } }).catch(()=>{ ADM.busy=false; }); }
+/* الموظفون: إضافة موظف ودعوته في أول الصفحة، ثم قائمة الموجودين. الرموز عند الشركاء فقط. */
+function staffCard(){ if(!isPartner()) return `<div class="card"><h3>${t('staffCodes')}</h3><p style="margin-top:8px">${t('stfPartner')}</p></div>`; if(!ADM.staff) admLoad();
+  return `<div class="card stack" id="stfCard"><h3>${t('staffCodes')}</h3>${ST.inv?invCard():ST.newCode?`<p class="warn">${esc(ST.newCode)}</p>`:''}
+      <div class="row"><input class="txt" id="sfName" maxlength="40" placeholder="${t('namePh')}"><select class="txt" id="sfRole">${['ops','cashier','barista','kitchen','cleaner'].map(k=>`<option value="${k}">${L.roles[k]}</option>`).join('')}</select></div>
+      <label><span class="lbl">${t('rowPick')}</span><select class="txt" id="sfRow"><option value="">${t('rowNone')}</option>${S.roster.staff.map((p,i)=>p.k?'':`<option value="${i}">${esc(p.n)} · ${rangeTxt(p.s,lenOf(p,'W'))}</option>`).join('')}</select></label>
+      <button class="btn" id="sfAdd">${t('addStaff')}</button>
+      ${(ADM.staff||[]).length?`<p class="lbl" style="margin-top:6px">${t('stfList')}</p>`:''}
+      ${(ADM.staff||[]).map(x=>ADM.edit===x.key?`<div class="mrow2"><div class="row"><input class="txt" id="seStName" maxlength="40" value="${esc(x.name)}"><select class="txt" id="seStRole">${['ops','cashier','barista','kitchen','cleaner'].map(k=>`<option value="${k}" ${k===x.role?'selected':''}>${L.roles[k]}</option>`).join('')}</select></div><div class="hd2"><button class="mini" data-ssave="${esc(x.key)}">${t('saveWord')}</button><button class="mini" data-sedit2="">${t('cancelWord')}</button></div></div>`
+        :`<div class="mrow2"><div class="hd2"><b>${esc(x.name)}</b><span class="tag">${L.roles[x.role]||''}</span><span class="tag ${x.bound?'ok':''}">${t(x.bound?'dvBound':'dvNone')}</span></div><div class="hd2">${x.bound?`<button class="mini" data-sundev="${esc(x.key)}">${t('dvFree')}</button>`:''}<button class="mini" data-sedit2="${esc(x.key)}">${t('editWord')}</button><button class="mini" data-sreset="${esc(x.key)}">${t('resetCode')}</button><button class="mini" data-sdel="${esc(x.key)}">${t('remove')}</button></div></div>`).join('')}</div>`; }
 function vBoard(){
   if(!isBoss()) return `<div class="card"><p>${t('notAllowed')}</p></div>`;
   const cl=col('op_close').sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,12), tr=col('op_train'), nSk=IDS.reduce((n,_,i)=>n+L.stages[i].practice.length,0);
   const sh=c=>(L.shifts.find(x=>x[0]===c)||['',''])[1];
   const sb=SUMV.date||bizToday(), SM=daySum(sb), SD=NET.docs['op_shift/'+bizToday()]||{}, bt=bizToday(), d0b=D0(bt).getTime(), work=S.roster.staff.map(p=>({p:p,st:startOn(p,bt)})).filter(z=>z.st!=null).sort((a,b)=>a.st-b.st);
   const BT=['day','money','team','set','all'], btab=DEMO.on?'all':BT.includes(S.bt)?S.bt:'day', on=k=>btab==='all'||btab===k, nWait=col('op_req').filter(x=>!x.st).length+col('op_issue').filter(x=>x.st!=='closed').length;
-  let h=`<button class="back" data-go="home"><span class="arr">‹</span> ${L.ui.tabs.home}</button><div class="rvhead"><h1>${t('adminTitle')}</h1>${tourBtn('board')}</div>
-   <div class="seg rv btabs">${BT.map(k=>`<button data-bt="${k}" aria-pressed="${btab===k}">${t('bt_'+k)}${k==='day'&&nWait?` <i>${nWait}</i>`:''}</button>`).join('')}</div>`;
+  let h=`<div class="rvhead"><h1>${L.ui.tabs.board}</h1></div>
+   <div class="seg rv btabs">${['day','team','money','store','set'].map(k=>k==='store'?`<button data-go="store" aria-pressed="false">${L.ui.tabs.store}</button>`:`<button data-bt="${k}" aria-pressed="${btab===k}">${t(k==='team'?'bt_staff':'bt_'+k)}${k==='day'&&nWait?` <i>${nWait}</i>`:''}</button>`).join('')}</div>`;
+  if(on('team')) h+=staffCard();
   if(on('day')) h+=`<div class="card"><div class="hd2 sumh"><button class="rvb" data-snav="-1" aria-label="‹"><span class="arr">‹</span></button><h3>${t('sumTitle')} · ${dfmt(sb,{weekday:'short',day:'numeric',month:'short'})}</h3><button class="rvb" data-snav="1" aria-label="›" ${sb>=bizToday()?'disabled':''}><span class="arr">›</span></button></div>
     <div class="sgrid"><div><b>${f2(SM.sales)}</b><small>${t('sumSales')}</small></div><div class="${SM.diff>=0.01?'bad':''}"><b>${f2(SM.diff)}</b><small>${t('sumDiff')}</small></div><div><b>${f2(safeBal())}</b><small>${t('safeNow')}</small></div></div>
     ${SM.rows.map(r=>`<div class="mrow2"><div class="hd2">${ic(PIC[r.k])}<b>${L.shifts[r.ti][1]}${r.c?' · '+esc(r.c.name||r.c.cashier||''):''}</b>${r.c?`<span class="tag ${(+r.c.diff||0)>=0.01?'dk':'ok'}">${(+r.c.diff||0)>=0.01?f2(+r.c.diff):t('matches')}</span>`:`<span class="tag">${t(r.ended?'notSent':'sumNotYet')}</span>`}</div>${r.c?`<small class="note">${t('sumSales')} ${f2(+r.c.sales||0)} · ${t('tMada')} ${f2(num(r.c.madaS))} · ${t('tVisa')} ${f2(num(r.c.visaS))} · ${t('tCash')} ${f2(num(r.c.cashS))}</small>${rsnOf(r.c)?`<small>${esc(rsnOf(r.c))}</small>`:''}`:''}${r.refs.map(x=>`<div class="hd2 petr"><small class="note">${t('refWord')}: ${f2(+x.amount||0)} · ${payName(x.pay)} · ${esc(x.name||'')} · ${hhmm(x.ts)}</small>${x.pic?`<button class="mini" data-rpic="${esc(x.id)}">${t('picRef')}</button>`:''}<button class="mini" data-rdel="${esc(x.id)}">${t('remove')}</button></div>${ADM.pics['r_'+x.id]?`<div class="cpics"><img src="${ADM.pics['r_'+x.id]}" alt="${t('picRef')}"></div>`:''}`).join('')}${r.dr?`<small class="note">${r.dr.recv?t('safeCollected',{n:esc(r.dr.recv.name||''),a:f2(+r.dr.recv.cash||0)})+(Math.abs(handDiff(r.dr))>=0.01?' · '+t('collDiff')+' '+f2(handDiff(r.dr)):''):t('safeNotColl',{a:f2(takeOf(r.dr))})}</small>`:''}</div>`).join('')}
@@ -1768,7 +1795,7 @@ function vBoard(){
       return `<div class="card"><div class="hd2 sumh"><h3 style="text-align:start">${t('attMonth')} · ${dfmt(ym+'-01',{month:'long',year:'numeric'})}</h3><button class="mini" data-pdf="att:${ym}">${t('pdfBtn')}</button></div>
        ${M.length?M.map(r=>`<div class="trow"><b>${esc(r.name)}</b><small>${t('attDaysN',{n:r.days})}${r.open?' · '+t('attOpenN',{n:r.open}):''}</small><span class="tag" dir="ltr">${hm(r.mins)}</span></div>`).join(''):`<p style="margin-top:8px">${t('nothingYet')}</p>`}
        ${fg.length?`<p class="lbl" style="margin-top:12px">${t('attForgot')}</p>`+fg.map(a=>`<div class="mrow2"><div class="hd2"><b>${esc(a.name||'')}</b><span class="tag">${dfmt(a.date,{day:'numeric',month:'short'})} · ${hhmm(a.in)}</span></div><div class="row"><input class="txt" type="time" data-afixt="${esc(a.id)}" style="flex:1 1 110px"><button class="btn ghost" data-afix="${esc(a.id)}" style="flex:2 1 150px">${t('attFix')}</button></div></div>`).join(''):''}</div>`; })()}`;
-  if(on('set')) h+=attAdmin();
+  if(on('set')) h+=cfgBoard()+attAdmin();
   if(on('team')) h+=sdocBoard();
   if(on('money')) h+=`<div class="card"><h3>${t('lastCloses')}</h3>${cl.length?cl.map(c=>`<div class="mrow2"><div class="hd2"><b>${c.date?dfmt(c.date,{weekday:'short',day:'numeric',month:'short'}):''} · ${sh(c.shift)}</b><span class="tag ${(+c.diff||0)>=0.01?'dk':'ok'}">${(+c.diff||0)>=0.01?f2(+c.diff):t('matches')}</span></div><small class="note">${esc(c.name||c.cashier||'')} · ${t('tTotalSales')}: ${f2(+c.sales||0)}${(c.reasons&&c.reasons.length?reasonText(c.reasons):c.note)?' · '+esc(c.reasons&&c.reasons.length?reasonText(c.reasons):c.note):''}</small>
       ${isPartner()?`<div class="hd2"><button class="mini" data-cdel="${esc(c.id)}">${t('remove')}</button></div>`:''}${c.pics?`<div class="hd2"><button class="mini" data-cpic="${esc(c.id)}">${t('showPics')}</button></div>${ADM.pics[c.id]?`<div class="cpics">${['mada','pos'].map(k=>ADM.pics[c.id][k]?`<img src="${ADM.pics[c.id][k]}" alt="${t(k==='mada'?'picMada':'picPos')}">`:'').join('')}</div>`:''}`:''}</div>`).join(''):`<p style="margin-top:8px">${t('nothingYet')}</p>`}</div>
@@ -1776,19 +1803,12 @@ function vBoard(){
   if(on('day')) h+=`<div class="card"><h3>${t('todayLists')}</h3>${L.shifts.map(x=>`<div class="mrow2"><div class="hd2">${ic(PIC[x[0]])}<b>${x[1]}</b></div><small class="note">${['start','end'].map(k=>t(k==='start'?'startList':'endList')+' '+allTasks(k).filter(q=>SD[tkey(x[0],q.id,k)]).length+'/'+allTasks(k).length).join(' · ')}</small></div>`).join('')}<div class="mrow2"><div class="hd2">${ic('cal')}<b>${t('onceList')}</b><span class="tag">${allTasks('once').filter(q=>SD[tkey('',q.id,'once')]).length}/${allTasks('once').length}</span></div></div></div>
 `;
   if(on('team')) h+=`<div class="card"><h3>${t('trainProg')}</h3>${tr.length?tr.map(d=>`<div class="mrow"><b>${esc(d.name||'')}</b><span class="mbar"><i style="width:${(Object.keys(d.checks||{}).length/nSk*100).toFixed(0)}%"></i></span><small dir="ltr">${Object.keys(d.checks||{}).length}/${nSk}</small></div>`).join(''):`<p style="margin-top:8px">${t('nothingYet')}</p>`}</div>`;
-  if(isPartner()&&on('set')){ if(!ADM.staff) admLoad();
-    h+=`<div class="card stack"><h3>${t('staffCodes')}</h3>${ST.inv?invCard():ST.newCode?`<p class="warn">${esc(ST.newCode)}</p>`:''}
-      ${(ADM.staff||[]).map(x=>ADM.edit===x.key?`<div class="mrow2"><div class="row"><input class="txt" id="seStName" maxlength="40" value="${esc(x.name)}"><select class="txt" id="seStRole">${['ops','cashier','barista','kitchen','cleaner'].map(k=>`<option value="${k}" ${k===x.role?'selected':''}>${L.roles[k]}</option>`).join('')}</select></div><div class="hd2"><button class="mini" data-ssave="${esc(x.key)}">${t('saveWord')}</button><button class="mini" data-sedit2="">${t('cancelWord')}</button></div></div>`
-        :`<div class="mrow2"><div class="hd2"><b>${esc(x.name)}</b><span class="tag">${L.roles[x.role]||''}</span><span class="tag ${x.bound?'ok':''}">${t(x.bound?'dvBound':'dvNone')}</span></div><div class="hd2">${x.bound?`<button class="mini" data-sundev="${esc(x.key)}">${t('dvFree')}</button>`:''}<button class="mini" data-sedit2="${esc(x.key)}">${t('editWord')}</button><button class="mini" data-sreset="${esc(x.key)}">${t('resetCode')}</button><button class="mini" data-sdel="${esc(x.key)}">${t('remove')}</button></div></div>`).join('')}
-      <div class="row"><input class="txt" id="sfName" maxlength="40" placeholder="${t('namePh')}"><select class="txt" id="sfRole">${['ops','cashier','barista','kitchen','cleaner'].map(k=>`<option value="${k}">${L.roles[k]}</option>`).join('')}</select></div>
-      <label><span class="lbl">${t('rowPick')}</span><select class="txt" id="sfRow"><option value="">${t('rowNone')}</option>${S.roster.staff.map((p,i)=>p.k?'':`<option value="${i}">${esc(p.n)} · ${rangeTxt(p.s,lenOf(p,'W'))}</option>`).join('')}</select></label>
-      <button class="btn" id="sfAdd">${t('addStaff')}</button></div>`; }
   return h;
 }
 
 /* ---------- Router ---------- */
-const TABS=[['home','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['daily','<path d="M5 6h14v14H5z"/><path d="M8 3v4M16 3v4M8 13l2.5 2.5L16 10"/>'],['roster','<path d="M4 6h16v14H4z"/><path d="M4 11h16M9 6v14M8 3v3M16 3v3"/>'],['store','<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>'],['coffee','<path d="M5 9h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5z"/><path d="M16 10h2a2 2 0 010 5h-2M8 3v3M12 3v3"/>'],['sub','<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/>'],['menu','<path d="M5 9h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5z"/><path d="M16 10h2a2 2 0 010 5h-2M8 3v3M12 3v3"/>'],['guide','<path d="M5 5a2 2 0 012-2h11v15H7a2 2 0 00-2 2z"/><path d="M5 20a2 2 0 002 2h11v-4M9 8h5"/>']];
-const NAVT=['home','daily','roster','store','menu','guide'];   // تبويبات العمل، والدليل آخرها
+const TABS=[['home','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['daily','<path d="M5 6h14v14H5z"/><path d="M8 3v4M16 3v4M8 13l2.5 2.5L16 10"/>'],['roster','<path d="M4 6h16v14H4z"/><path d="M4 11h16M9 6v14M8 3v3M16 3v3"/>'],['store','<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>'],['coffee','<path d="M5 9h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5z"/><path d="M16 10h2a2 2 0 010 5h-2M8 3v3M12 3v3"/>'],['sub','<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/>'],['menu','<path d="M5 9h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5z"/><path d="M16 10h2a2 2 0 010 5h-2M8 3v3M12 3v3"/>'],['guide','<path d="M5 5a2 2 0 012-2h11v15H7a2 2 0 00-2 2z"/><path d="M5 20a2 2 0 002 2h11v-4M9 8h5"/>'],['board','<path d="M5 20V11M12 20V4M19 20v-6"/>'],['more','<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>']];
+const NAVT=()=>['home','daily','roster'].concat(isBoss()?['board']:[],['more']);   // شريط واحد واضح: اليوم، الوردية، الجدول، الإدارة (للمدير والشركاء)، المزيد
 function route(){ return (location.hash||'#home').slice(1); }
 /* المنيو للفريق: حسب الصنف، والأسماء التي تشترك في أولها («الاسم - النوع») تُجمع تحت اسم واحد */
 const MCI={hot:'<path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8.5 3.5c-1 1.2 1 2.1 0 3.4M12.5 3.5c-1 1.2 1 2.1 0 3.4"/>',cold:'<path d="M7 8h10l-1.1 11.1a1 1 0 0 1-1 .9H9.1a1 1 0 0 1-1-.9z"/><path d="M5.5 8h13M12.5 8l1.6-4.5h2.7"/><path d="M8 13h8"/>',other:'<path d="M12 4c2.7 3.1 4.6 5.5 4.6 8.3a4.6 4.6 0 0 1-9.2 0C7.4 9.5 9.3 7.1 12 4z"/><path d="M7 20.5h10"/>'};
@@ -1812,13 +1832,13 @@ function menuCard(){
 function render(){
   const r=route(), si=IDS.indexOf(r), cur=document.documentElement.lang;
   const GT=gateOf(r,si);
-  $('#view').innerHTML = GT==='prof'?vMe(1): GT==='att'?vLockAtt(): r==='me'?vMe(): si>=0?vStage(si): r==='daily'?vDaily(): r==='roster'?vRoster(): r==='close'?vClose(): r==='coffee'?vCoffee(): r==='sub'?vSub(): r==='store'?vStore(): r==='board'?vBoard(): r==='guide'?vGuide(): r==='menu'?vMenu(): vHome();
-  const tab=si>=0||r==='coffee'||r==='sub'?'guide':(r==='close'?'daily':['daily','roster','store','menu','guide'].includes(r)?r:'home');
+  $('#view').innerHTML = GT==='prof'?vMe(1): GT==='att'?vLockAtt(): r==='me'?vMe(): si>=0?vStage(si): r==='daily'?vDaily(): r==='roster'?vRoster(): r==='close'?vClose(): r==='coffee'?vCoffee(): r==='sub'?vSub(): r==='store'?vStore(): r==='board'?vBoard(): r==='more'?vMore(): r==='guide'?vGuide(): r==='menu'?vMenu(): vHome();
+  const tab=r==='close'?'daily':['daily','roster'].includes(r)?r:['board','store'].includes(r)&&isBoss()?'board':si>=0||['more','me','menu','guide','coffee','sub'].includes(r)?'more':'home';
   { const w=$('.shwrap'), c=w&&w.querySelector('thead th.tdc'), nm=w&&w.querySelector('thead .shname'), nn=w&&w.querySelector('thead .shno'); if(c&&w.scrollWidth>w.clientWidth+2){ if(UI.shx!=null) w.scrollLeft=UI.shx; else { const cr=c.getBoundingClientRect(), wr=w.getBoundingClientRect(), pin=(nm?nm.getBoundingClientRect().width:0)+(nn?nn.getBoundingClientRect().width:0), rtl=document.documentElement.dir==='rtl', mid=rtl?wr.left+(wr.width-pin)/2:wr.left+pin+(wr.width-pin)/2; w.scrollLeft+=(cr.left+cr.width/2)-mid; } } UI.shx=null; }
   { const a=$('.seg.sc [aria-pressed="true"]'); if(a){ const p=a.parentNode, ar=a.getBoundingClientRect(), pr=p.getBoundingClientRect(); p.scrollLeft+=(ar.left+ar.width/2)-(pr.left+pr.width/2); } }
-  $('#nav').innerHTML=TABS.filter(x=>NAVT.includes(x[0])&&(x[0]!=='store'||isBoss())).sort((a,b)=>NAVT.indexOf(a[0])-NAVT.indexOf(b[0])).map(x=>`<button data-go="${x[0]}" ${x[0]===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${x[1]}</svg>${L.ui.tabs[x[0]]}</button>`).join('');
-  { const f=nextAct(), el=$('#fab'); if(el){ el.innerHTML=f?`<button class="fab" ${f.go?`data-go="${f.go}"`:'id="fabScan"'}>${ic(f.ic)}<b>${f.tx}</b></button>`:''; document.body.classList.toggle('hasfab',!!f); fabWatch(); } }
-  $('#lang').innerHTML=LANGS.map(x=>`<button data-lang="${x[0]}" aria-pressed="${x[0]===cur}" aria-label="${x[2]}">${x[1]}</button>`).join('');
+  const nt=NAVT(); $('#nav').innerHTML=TABS.filter(x=>nt.includes(x[0])).sort((a,b)=>nt.indexOf(a[0])-nt.indexOf(b[0])).map(x=>`<button data-go="${x[0]}" ${x[0]===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${x[1]}</svg>${L.ui.tabs[x[0]]}</button>`).join('');
+  { const f=r==='home'&&$('#view .card.duty')&&!DEMO.on?null:nextAct(), el=$('#fab'); if(el){ el.innerHTML=f?`<button class="fab" ${f.go?`data-go="${f.go}"`:'id="fabScan"'}>${ic(f.ic)}<b>${f.tx}</b></button>`:''; document.body.classList.toggle('hasfab',!!f); fabWatch(); } }
+  $('#lang').innerHTML=S.pin&&S.me&&!DEMO.on?'':LANGS.map(x=>`<button data-lang="${x[0]}" aria-pressed="${x[0]===cur}" aria-label="${x[2]}">${x[1]}</button>`).join('');
   if(deferred&&$('#instBtn')) $('#instBtn').hidden=false;
   if(standalone()&&$('#inst')) $('#inst').hidden=true;
   if(r==='close'){ save(); paintClose(); }
@@ -1938,7 +1958,7 @@ document.addEventListener('click',e=>{
       put('op_refund/r'+Date.now(),{date:C.date,shift:C.shift,amount:Math.round(am*100)/100,pay:pay,pic:x.id,by:S.me.key,name:S.me.name,ts:Date.now()}); delete PICS.ref; picsSave(); toast(t('refSaved')); const y=window.scrollY; render(); window.scrollTo(0,y); }).catch(()=>{ b.disabled=false; toast(t('noNet')); }); return; }
   if(id==='scanX'){ scanClose(); return; }
   if(id==='attPin'){ if(!navigator.geolocation){ toast(t('locNo')); return; } const b=e.target.closest('button'); b.disabled=true; toast(t('locWait'));
-    navigator.geolocation.getCurrentPosition(p=>{ call({op:'attcfg',pin:S.pin,act:'pin',lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}).then(r=>{ b.disabled=false; if(r&&r.ok){ toast(t('saved')); sync().then(()=>render()); } else toast(t(r&&r.code==='weak_loc'?'locWeak':'notAllowed')); }).catch(()=>{ b.disabled=false; toast(t('noNet')); }); },()=>{ b.disabled=false; toast(t('locNo')); },{enableHighAccuracy:true,timeout:20000,maximumAge:0}); return; }
+    bestPos(p=>{ call({op:'attcfg',pin:S.pin,act:'pin',lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}).then(r=>{ b.disabled=false; if(r&&r.ok){ toast(t('saved')); sync().then(()=>render()); } else toast(t(r&&r.code==='weak_loc'?'locWeak':'notAllowed')); }).catch(()=>{ b.disabled=false; toast(t('noNet')); }); },()=>{ b.disabled=false; toast(t('locNo')); }); return; }
   if(id==='attNew'){ if(sure(e.target,'tapNewCode')){ call({op:'attcfg',pin:S.pin,act:'code'}).then(r=>{ if(r&&r.ok){ toast(t('saved')); sync().then(()=>render()); } else toast(t('notAllowed')); }).catch(()=>toast(t('noNet'))); } return; }
   if(id==='safeTake'){ if(sure(e.target,'tapSure')&&S.me){ const held=safeHeld(), hid='h'+Date.now(); if(held.length){ put('op_safe/'+hid,{ts:Date.now(),amount:Math.round(safeBal()*100)/100,items:held.map(d=>d.id),by:S.me.key,byName:S.me.name}); held.forEach(d=>put('op_drawer/'+d.id,{safe:hid},'update')); toast(t('saved')); const y=window.scrollY; render(); window.scrollTo(0,y); } } return; }
   if(id==='dpGo'){ const hid=e.target.dataset.id, am=num(($('#dpAmt')||{}).value), dt=($('#dpDate')||{}).value||''; if(!(am>0)||!dt||!PICS.dep){ toast(t('safeDepNeed')); return; } const b=e.target; b.disabled=true; toast(t('uploading'));
