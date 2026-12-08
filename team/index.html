@@ -735,6 +735,7 @@ body.hasfab #view{padding-bottom:88px}body.hasfab .toast{bottom:calc(152px + env
 <script src="lang-en.js"></script>
 <script src="lang-ar.js"></script>
 <script src="lang-bn.js"></script>
+<script src="food.js"></script>
 <script>
 /* ---------- Languages ---------- */
 const SUBL=window.SUBL;
@@ -858,7 +859,7 @@ function scanOpen(){ if(S.pin&&S.me&&!isPartner()) posWarm(); if(!navigator.medi
     const cv=document.createElement('canvas'), cx=cv.getContext('2d',{willReadFrequently:true}); let busy=false;
     const tick=async()=>{ if(!SCAN.stream) return; if(!busy&&v.readyState>=2&&v.videoWidth){ busy=true; let txt='';
         try{ if(det){ const r=await det.detect(v); if(r&&r[0]) txt=r[0].rawValue; } else { const w=Math.min(720,v.videoWidth), h=Math.round(w*v.videoHeight/v.videoWidth); cv.width=w; cv.height=h; cx.drawImage(v,0,0,w,h); const q=jsQR(cx.getImageData(0,0,w,h).data,w,h); if(q) txt=q.data; } }catch(e){}
-        busy=false; if(txt){ const c=attCodeOf(txt); if(c){ scanClose(); attScan(c); return; } toast(t('attBadCode')); } }
+        busy=false; if(txt){ const c=attCodeOf(txt); if(c){ scanClose(); attScan(c); return; } const am=/#asset=([a-z0-9]{1,40})$/i.exec(txt); if(am&&NET.docs['op_asset/'+am[1]]){ scanClose(); FD.tab='asset'; FD.asset=am[1]; go('food'); return; } toast(t('attBadCode')); } }
       SCAN.raf=requestAnimationFrame(tick); }; tick();
   }).catch(()=>{ scanClose(); toast(t('scanNoCam')); }); }
 /* رابط الباركود: يفتح التطبيق على #att=الرمز، فيُسجَّل الحضور ولو مُسح بكاميرا الجوال نفسها */
@@ -1029,8 +1030,8 @@ function taskBoard(){ const c=TCFG(), ex=c.extra||[], team=Object.keys(NET.docs)
     <div class="q3"><select class="txt" data-jbf="job">${['all'].concat(JOBS).map(j=>`<option value="${j}" ${TKF.job===j?'selected':''}>${j==='all'?t('jobAll'):L.roles[j]}</option>`).join('')}</select><select class="txt" data-jbf="kind">${[['start','startList'],['end','endList'],['once','onceList']].map(k=>`<option value="${k[0]}" ${TKF.kind===k[0]?'selected':''}>${t(k[1])}</option>`).join('')}</select></div>
     <input class="txt" data-jbf="tx" maxlength="120" placeholder="${t('jbTx')}" value="${esc(TKF.tx)}"><button class="btn" id="jbAdd">${ic('plus')}${t('jbAdd')}</button>
     <h3>${t('jbExtra')}</h3><p class="note">${t('jbExtraNote')}</p>
-    ${team.filter(m=>JOBS.includes(m.role)).map(m=>`<div class="jbrow"><div class="hd2"><b>${esc(m.name||'')}</b><span class="tag">${L.roles[m.role]||''}</span></div><div class="jbc">${JOBS.filter(j=>j!==m.role&&j!=='ops').map(j=>`<button class="jbb" data-jbjob="${esc(m.id)}.${j}" aria-pressed="${(((c.jobs||{})[m.id])||[]).includes(j)}">${L.roles[j]}</button>`).join('')}</div></div>`).join('')}</div>`; }
-const tcfgSave=d=>{ put('op_cfg/tasks',{extra:(d.extra||[]).slice(0,60),jobs:d.jobs||{}},'set'); const y=window.scrollY; render(); window.scrollTo(0,y); };
+    ${team.filter(m=>JOBS.includes(m.role)).map(m=>`<div class="jbrow"><div class="hd2"><b>${esc(m.name||'')}</b><span class="tag">${L.roles[m.role]||''}</span></div><div class="jbc">${JOBS.filter(j=>j!==m.role&&j!=='ops').map(j=>`<button class="jbb" data-jbjob="${esc(m.id)}.${j}" aria-pressed="${(((c.jobs||{})[m.id])||[]).includes(j)}">${L.roles[j]}</button>`).join('')}</div></div>`).join('')}${SVC8()?pfAdmin():''}</div>`; }
+const tcfgSave=d=>{ put('op_cfg/tasks',{extra:(d.extra||[]).slice(0,60),jobs:d.jobs||{},pf:d.pf||TCFG().pf||{}},'set'); const y=window.scrollY; render(); window.scrollTo(0,y); };
 document.addEventListener('input',e=>{ const x=e.target; if(x&&x.dataset&&x.dataset.jbf!==undefined) TKF[x.dataset.jbf]=x.value; });
 document.addEventListener('click',e=>{ const q=s=>e.target.closest(s); let b;
   if((b=q('[data-djob]'))){ UI.djob=b.dataset.djob; render(); return; }
@@ -1095,7 +1096,7 @@ function myAlerts(){ if(!S.me||isPartner()||role()==='guest') return []; const a
   if(r&&startOn(r,td)!=null){ const sh=curShift(), x=TILL.find(z=>z[0]===sh), end=D0(td).getTime()+x[2]*1800000, SD=NET.docs['op_shift/'+td]||{}, left=myTasks('end').filter(q=>!SD[tkey(sh,q.id,'end')]).length; if(left&&now>end-3600000&&now<end) a.push(['ok',t('alList',{n:left}),'daily']); }
   if(reqForMe().length) a.push(['swap',t('alReqMe'),'home']);
   return a; }
-function alerts(){ return myAlerts().concat(bossAlerts()); }
+function alerts(){ return myAlerts().concat(bossAlerts(),foodAlerts()); }
 function bossAlerts(){ if(!isBoss()) return []; const a=[], td=bizToday(), now=Date.now(), day0=D0(td).getTime(), cl=col('op_close').filter(d=>d.signed);
   if(cl.length) TILL.forEach((x,ti)=>{ if(now>day0+x[2]*1800000+20*60000){ const cd=x[0]==='N'?addD(td,1):td; if(!cl.some(d=>d.date===cd&&d.shift===x[0])) a.push(['cash',t('alClose',{s:L.shifts[ti][1]}),'board']); } });
   const items=col('op_stock'), lows=items.filter(i=>(+i.min||0)>0&&(+i.qty||0)<=+i.min).length, lim=addD(today(),2), exp=items.filter(i=>(i.exps||[]).length&&i.exps[0]<=lim).length;
@@ -1282,6 +1283,7 @@ function vHome(){
 function vMore(){ const inn=!!(S.pin&&S.me), cur=document.documentElement.lang, row=(go,icn,tx,x)=>`<button class="linkrow" data-go="${go}">${ic(icn)}<b>${tx}</b>${x||''}${ic('chev','arr')}</button>`;
   let h=`<div class="rvhead"><h1>${L.ui.tabs.more}</h1></div>`;
   if(inn) h+=`<div class="wh"><div class="who">${ic('user')}<b>${esc(S.me.name)}</b><span>${L.roles[S.me.role]||''}</span></div></div>${isPartner()||!SVC()?'':row('me','idc',t('meOpen'),profDone(myProf())?'':`<span class="tag dk">${t('pfTodo')}</span>`)}`;
+  if(inn&&role()!=='guest') h+=row('food','shield',t('fdTitle'));
   h+=`<p class="lbl mgl">${t('moreRef')}</p>${row('menu','cup',t('menuTitle'))}${row('guide','star',t('moreTrain'))}${row('coffee','coffee',t('coffeeTitle'))}${row('sub','user',t('aboutTitle'))}`;
   h+=`<p class="lbl mgl">${t('moreApp')}</p><div class="card stack"><span class="lbl">${t('moreLang')}</span><div class="seg">${LANGS.map(x=>`<button data-lang="${x[0]}" aria-pressed="${x[0]===cur}">${x[2]}</button>`).join('')}</div>
     ${inn&&role()!=='guest'&&canPush()&&!S.pushOn?`<button class="btn ghost" id="bellBtn">${ic('bell')}${t('bellBtn')}</button>`:''}
@@ -1360,8 +1362,9 @@ function vDaily(){
    <div class="seg rv">${L.shifts.map(x=>`<button data-dsh="${x[0]}" aria-pressed="${sh===x[0]}">${x[1]}</button>`).join('')}</div>
    ${jobChips()}
    <div class="tiles ${UI.anim?'go':''}">${kinds.map(x=>{ const c=cnt(x[0]), on=x[0]===sel; return `<button class="tile" data-dl="${x[0]}" aria-pressed="${on}">${ringS(c[1]?c[0]/c[1]:0,'sm'+(on?'':' lt'),c[0]===c[1]?ic('ok'):`<b>${c[0]}/${c[1]}</b>`)}<b>${t(x[1])}</b></button>`; }).join('')}</div>
-   <div class="card">${dTasks(sel).map((x,i,a)=>{ const v=SD[tkey(sh,x.id,sel)]; return (i===0||a[i-1].job!==x.job?`<h3 class="jbh">${x.job==='all'?t('jobAll'):L.roles[x.job]}</h3>`:'')+`<label class="check"><input type="checkbox" data-dk="${tkey(sh,x.id,sel)}" ${v?'checked':''}><span>${esc(x.tx)}${v&&v.n?`<small class="by">${esc(v.n)} · ${hhmm(v.t)}</small>`:''}</span></label>`; }).join('')||`<p class="note">${t('jbNoTasks')}</p>`}${kn[1]&&kn[0]===kn[1]?`<p class="donep">${ic('ok')}${t('doneAll')}</p>`:''}</div>
+   <div class="card">${dTasks(sel).map((x,i,a)=>{ const v=SD[tkey(sh,x.id,sel)], pr=S.pin&&SVC8()?pfRow(x,tkey(sh,x.id,sel),v,sh):null; return (i===0||a[i-1].job!==x.job?`<h3 class="jbh">${x.job==='all'?t('jobAll'):L.roles[x.job]}</h3>`:'')+(pr!=null?pr:`<label class="check"><input type="checkbox" data-dk="${tkey(sh,x.id,sel)}" ${v?'checked':''}><span>${esc(x.tx)}${v&&v.n?`<small class="by">${esc(v.n)} · ${hhmm(v.t)}</small>`:''}</span></label>`); }).join('')||`<p class="note">${t('jbNoTasks')}</p>`}${kn[1]&&kn[0]===kn[1]?`<p class="donep">${ic('ok')}${t('doneAll')}</p>`:''}</div>
    <button class="btn" data-go="close">${ic('cash')}${t('toolTitle')}</button>
+   ${S.pin&&S.me&&role()!=='guest'?`<button class="btn ghost" data-go="food">${ic('shield')}${t('fdTitle')}</button>`:''}
    <button class="btn ghost" data-pdf="shift">${ic('pdf')}${t('pdfBtn')}</button>
    ${S.pin?'':`<button class="btn ghost" id="newShift">${t('newShift')}</button>`}`;
 }
@@ -1702,7 +1705,7 @@ const qin=(i,st,a)=>{ const f=(k,v,u)=>`<label class="q1"><input class="txt" typ
 const fq=n=>{ const v=Math.round((+n||0)*1000)/1000; return String(v); };
 const dtime=ts=>{ try{ return new Date(ts).toLocaleString(L.locale,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } };
 const dlong=ts=>{ try{ return new Date(ts).toLocaleString(L.locale,{year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } };
-const KIND=()=>({in:t('stIn'),out:t('stOut'),count:t('stCount')});
+const KIND=()=>({in:t('stIn'),out:t('stOut'),count:t('stCount'),batch:t('fdBatchW')});
 function vStore(){ return (S.pin&&isBoss()?`<button class="back" data-go="board"><span class="arr">‹</span> ${L.ui.tabs.board}</button>`:'')+vStore0(); }
 function vStore0(){
   if(!S.pin) return `<div class="rvhead"><h1>${t('storeTitle')}</h1></div><div class="card stack"><p>${t('loginNote')}</p><button class="btn" data-go="home">${t('loginTitle')}</button></div>`;
@@ -1712,7 +1715,7 @@ function vStore0(){
   if(!tabs.some(x=>x[0]===ST.tab)) ST.tab='items';
   let h=`<div class="rvhead"><h1>${t('storeTitle')}</h1>${lows.length?`<span class="tag dk">${t('low')} ${lows.length}</span>`:''}${tourBtn('store')}</div>
    <div class="seg rv grid4">${tabs.map(x=>`<button data-stt="${x[0]}" aria-pressed="${ST.tab===x[0]}">${t(x[1])}</button>`).join('')}</div>`;
-  if(ST.tab==='items'){ h+=shelf3d(items);
+  if(ST.tab==='items'){ h+=shelf3d(items)+stockValue(items);
     h+=`<div class="card">${items.length?items.map(i=>{ const mn=+i.min||0, q=+i.qty||0; const pk=hasPack(i); if(isBoss()&&ST.edit===i.id) return `<div class="srow"><div class="stack" style="grid-column:1/-1">
       <input class="txt" id="seName" maxlength="40" value="${esc(i.name||'')}" aria-label="${t('itemName')}">
       <div class="row"><label><span class="lbl">${t('baseWord')}</span><input class="txt" id="seUnit" maxlength="16" value="${esc(i.unit||'')}"></label><label><span class="lbl">${t('packWord')}</span><input class="txt" id="sePack" maxlength="16" value="${esc(i.pack||'')}"></label></div>
@@ -1720,7 +1723,7 @@ function vStore0(){
       <p class="note">${t('editNote',{q:fq(q)+' '+esc(i.unit||'')})}</p>
       <div class="row"><button class="btn" id="seSave">${t('saveWord')}</button><button class="btn ghost" id="seCancel">${t('cancelWord')}</button></div><button class="x" data-sidel="${esc(i.id)}">${t('remove')}</button></div></div>`;
     return `<div class="srow ${isLow(i)?'low':''}"><b>${esc(i.name)}</b><span class="sq">${qtxt(i,q)}</span><span class="sbar"><i style="width:${mn>0?Math.min(100,q/(mn*3)*100).toFixed(0):100}%"></i></span>
-      ${pk?`<small>= ${fq(q)} ${esc(i.unit||'')} · ${packTxt(i)}</small>`:''}${(i.exps||[]).length?`<small class="exps">${i.exps.map((d,k)=>`<button class="chip ${d<=addD(today(),2)?'bad':''}" data-xexp="${esc(i.id)}.${k}">${t('expOn',{d:dfmt(d,{day:'numeric',month:'short'})})} ×</button>`).join('')}</small>`:''}${+i.lastPrice?`<small>${t('lastPrice',{p:f2(+i.lastPrice),u:esc(pk?i.pack:i.unit||'')})}</small>`:''}
+      ${pk?`<small>= ${fq(q)} ${esc(i.unit||'')} · ${packTxt(i)}</small>`:''}${(i.exps||[]).length?`<small class="exps">${i.exps.map((d,k)=>`<button class="chip ${d<=addD(today(),2)?'bad':''}" data-xexp="${esc(i.id)}.${k}">${t('expOn',{d:dfmt(d,{day:'numeric',month:'short'})})} ×</button>`).join('')}</small>`:''}${+i.lastPrice?`<small>${t('lastPrice',{p:f2(+i.lastPrice),u:esc(pk?i.pack:i.unit||'')})} · ${t('fdValOne',{v:f2(valOf(i))})}</small>`:''}
       <small>${t('minWord')} ${isBoss()?`<input class="txt" type="number" inputmode="decimal" min="0" step="any" dir="ltr" data-smin="${esc(i.id)}" value="${mn?fq(pk?mn/i.per:mn):''}"> ${esc(pk?i.pack:i.unit||'')}<button class="mini" data-sedit="${esc(i.id)}" style="margin-inline-start:auto">${t('editWord')}</button>`:qtxt(i,mn)}</small></div>`; }).join(''):`<p>${t('noItems')}</p>`}</div>`;
     if(isBoss()) h+=`<details class="fold"><summary>${ic('box')}<b>${t('addItem')}</b></summary><div class="stack"><input class="txt" id="siName" maxlength="40" placeholder="${t('itemName')}">
       <div class="row"><label><span class="lbl">${t('baseWord')}</span><input class="txt" id="siUnit" maxlength="16" placeholder="${t('phBase')}"></label><label><span class="lbl">${t('packWord')}</span><input class="txt" id="siPack" maxlength="16" placeholder="${t('phPack')}"></label></div>
@@ -1746,7 +1749,7 @@ function vStore0(){
   } else {
     const mv=col('op_moves').sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,40), K=KIND();
     h+=`<div class="card">${mv.length?mv.map(m=>`<div class="mrow2 ${m.void?'voided':''}"><div class="hd2"><b>${K[m.kind]||''}</b>${m.void?`<span class="tag dk">${t('voided')}</span>`:''}<span class="tag ${m.signed?'ok':''}">${dtime(m.ts)}</span></div><small class="note">${esc(m.byName||'')}${m.from?' · '+esc(m.from):''}${m.ref?' · '+esc(m.ref):''}${m.why?' · '+esc(whyTxt(m.why)):''}${m.po&&NET.docs['op_po/'+m.po]?' · '+esc(NET.docs['op_po/'+m.po].title||''):''}</small>
-      <small>${(m.lines||[]).map(l=>esc(l.name)+': '+qtxt(l,l.qty)+(l.exp?' ('+t('expOn',{d:dfmt(l.exp,{day:'numeric',month:'short'})})+')':'')).join(' · ')}</small><div class="hd2"><button class="mini" data-pdf="mv:${esc(m.id)}">${t('pdfBtn')}</button>${m.void?`<small class="note">${t('voidedBy',{n:esc(m.voidBy||'')})} · ${dtime(m.voidTs)}</small>`:`<button class="mini" data-unmove="${esc(m.id)}">${t('remove')}</button>`}</div></div>`).join(''):`<p>${t('nothingYet')}</p>`}</div>`;
+      <small>${(m.lines||[]).map(l=>(l.dir==='in'?'+ ':l.dir==='out'?'− ':'')+esc(l.name)+': '+qtxt(l,l.qty)+(l.exp?' ('+t('expOn',{d:dfmt(l.exp,{day:'numeric',month:'short'})})+')':'')).join(' · ')}</small><div class="hd2"><button class="mini" data-pdf="mv:${esc(m.id)}">${t('pdfBtn')}</button>${m.void?`<small class="note">${t('voidedBy',{n:esc(m.voidBy||'')})} · ${dtime(m.voidTs)}</small>`:`<button class="mini" data-unmove="${esc(m.id)}">${t('remove')}</button>`}</div></div>`).join(''):`<p>${t('nothingYet')}</p>`}</div>`;
   }
   return h;
 }
@@ -1836,15 +1839,16 @@ function menuCard(){
   cats.forEach((c,ci)=>{ if(UI.mcat!=null&&UI.mcat!==ci) return; const items=all.filter(m=>(m.cat||'')===c), k=mKind(c), G=[];
     items.forEach(m=>{ const n=String(m.name), i=n.indexOf(' - '), base=i>0?n.slice(0,i).trim():'', g=base?G.find(x=>x.base===base):null; if(g) g.list.push(m); else G.push({base,list:[m]}); });
     h+=`<div class="mcat">${mIc(k)}<b>${esc(c||t('menuOther'))}</b><i></i><small>${items.length}</small></div><div class="mlist">`;
-    G.forEach(g=>{ if(g.list.length<2){ const m=g.list[0]; h+=`<div class="mrow mtile">${th([m],k)}<b>${esc(m.name)}</b>${pr(m)}</div>`; return; }
-      h+=`<div class="mgrp">${th(g.list,k)}<div class="mgb"><b>${esc(g.base)}</b>${g.list.map(m=>`<div class="mv mtile"><span>${esc(String(m.name).slice(String(m.name).indexOf(' - ')+3).trim())}</span><i class="dots"></i>${pr(m)}</div>`).join('')}</div></div>`; });
+    G.forEach(g=>{ if(g.list.length<2){ const m=g.list[0]; h+=`<div class="mrow mtile">${th([m],k)}<b>${esc(m.name)}</b>${pr(m)}${menuAlg(m)}</div>`; return; }
+      h+=`<div class="mgrp">${th(g.list,k)}<div class="mgb"><b>${esc(g.base)}</b>${g.list.map(m=>`<div class="mv mtile"><span>${esc(String(m.name).slice(String(m.name).indexOf(' - ')+3).trim())}</span><i class="dots"></i>${pr(m)}${menuAlg(m)}</div>`).join('')}</div></div>`; });
     h+=`</div>`; });
   return h+`</div>`; }
 function render(){
   const r=route(), si=IDS.indexOf(r), cur=document.documentElement.lang;
+  { const m=/^asset=([a-z0-9]{1,40})$/i.exec(r); if(m){ FD.tab='asset'; FD.asset=m[1]; FD.aedit=''; } }   // رابط رمز QR على الجهاز يفتح سجله
   const GT=gateOf(r,si);
-  $('#view').innerHTML = GT==='prof'?vMe(1): GT==='att'?vLockAtt(): r==='me'?vMe(): si>=0?vStage(si): r==='daily'?vDaily(): r==='roster'?vRoster(): r==='close'?vClose(): r==='coffee'?vCoffee(): r==='sub'?vSub(): r==='store'?vStore(): r==='board'?vBoard(): r==='more'?vMore(): r==='guide'?vGuide(): r==='menu'?vMenu(): vHome();
-  const tab=r==='close'?'daily':['daily','roster'].includes(r)?r:['board','store'].includes(r)&&isBoss()?'board':si>=0||['more','me','menu','guide','coffee','sub'].includes(r)?'more':'home';
+  $('#view').innerHTML = GT==='prof'?vMe(1): GT==='att'?vLockAtt(): r==='me'?vMe(): si>=0?vStage(si): r==='daily'?vDaily(): r==='roster'?vRoster(): r==='close'?vClose(): r==='coffee'?vCoffee(): r==='sub'?vSub(): r==='store'?vStore(): r==='board'?vBoard(): r==='more'?vMore(): r==='guide'?vGuide(): r==='menu'?vMenu(): r==='food'||/^asset=/.test(r)?vFood(): vHome();
+  const tab=r==='close'||r==='food'||/^asset=/.test(r)?'daily':['daily','roster'].includes(r)?r:['board','store'].includes(r)&&isBoss()?'board':si>=0||['more','me','menu','guide','coffee','sub'].includes(r)?'more':'home';
   { const w=$('.shwrap'), c=w&&w.querySelector('thead th.tdc'), nm=w&&w.querySelector('thead .shname'), nn=w&&w.querySelector('thead .shno'); if(c&&w.scrollWidth>w.clientWidth+2){ if(UI.shx!=null) w.scrollLeft=UI.shx; else { const cr=c.getBoundingClientRect(), wr=w.getBoundingClientRect(), pin=(nm?nm.getBoundingClientRect().width:0)+(nn?nn.getBoundingClientRect().width:0), rtl=document.documentElement.dir==='rtl', mid=rtl?wr.left+(wr.width-pin)/2:wr.left+pin+(wr.width-pin)/2; w.scrollLeft+=(cr.left+cr.width/2)-mid; } } UI.shx=null; }
   { const a=$('.seg.sc [aria-pressed="true"]'); if(a){ const p=a.parentNode, ar=a.getBoundingClientRect(), pr=p.getBoundingClientRect(); p.scrollLeft+=(ar.left+ar.width/2)-(pr.left+pr.width/2); } }
   const nt=NAVT(); $('#nav').innerHTML=TABS.filter(x=>nt.includes(x[0])).sort((a,b)=>nt.indexOf(a[0])-nt.indexOf(b[0])).map(x=>`<button data-go="${x[0]}" ${x[0]===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${x[1]}</svg>${L.ui.tabs[x[0]]}</button>`).join('');
@@ -2181,7 +2185,7 @@ if('serviceWorker' in navigator){ const had=!!navigator.serviceWorker.controller
   /* نسخة جديدة من التطبيق: تُحمَّل كاملة في الخلفية ثم تُعرض فورًا، إلا إذا كان الموظف يكتب أو يوقّع أو يمسح */
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!had||rl) return; rl=true; const go=()=>{ const a=document.activeElement; if((a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.value)||SIG.dirty||$('#scan')||route()==='close'){ setTimeout(go,3000); return; } location.reload(); }; go(); });
   navigator.serviceWorker.register('sw.js',{scope:'./'}).then(reg=>{ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') reg.update().catch(()=>{}); }); }).catch(()=>{}); }
-attRoute(); joinRoute();
+fdInit(); attRoute(); joinRoute();
 if(!S.pin) rosterV3();
 render();
 if(UI.joinCode){ const c=UI.joinCode; UI.joinCode=''; if(!S.pin) doLogin(c); }
