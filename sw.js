@@ -1,5 +1,5 @@
 // يحفظ واجهة التطبيق على الجوال، ويعرض الإشعارات حتى والتطبيق مغلق
-const C='sub-v76', A='sub-assets';
+const C='sub-v77', A='sub-assets';
 const API='https://script.google.com/macros/s/AKfycbyLF3MAe7sq1LGwAxI1lY5V63UiTcRdT2fR9Y8SJiLPDJ-jz7c8Yyw8yud5NZxa8H00/exec';
 const FILES=['./','index.html','brand.js','team/tour.js','team/tour-partners.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'];
 // السرعة: الملفات تُحمَّل مرة واحدة عند تثبيت النسخة ثم تُعرض من المحفوظ فورًا بلا انتظار الشبكة. نسخة جديدة = اسم مخزن جديد، تُحمَّل كاملة ثم تُعرض.

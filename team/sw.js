@@ -1,7 +1,7 @@
 // تطبيق فريق صُب: يحفظ الصفحة على الجوال لتعمل بلا إنترنت، ويعرض الإشعارات والتطبيق مغلق (للمدير التشغيلي والشركاء).
-const C='sub-team-v15', PINC='sub-team-pin';
+const C='sub-team-v16', PINC='sub-team-pin';
 const API='https://script.google.com/macros/s/AKfycbyLF3MAe7sq1LGwAxI1lY5V63UiTcRdT2fR9Y8SJiLPDJ-jz7c8Yyw8yud5NZxa8H00/exec';
-const FILES=['./','index.html','lang-en.js','lang-ar.js','lang-bn.js','qr-make.js','qr-read.js','tour.js','manifest.webmanifest','../brand/logo.svg','../icon-192.png','../icon-512.png','../icon-180.png'];
+const FILES=['./','index.html','lang-en.js','lang-ar.js','lang-bn.js','food.js','qr-make.js','qr-read.js','tour.js','manifest.webmanifest','../brand/logo.svg','../icon-192.png','../icon-512.png','../icon-180.png'];
 // السرعة: كل الملفات تُحمَّل مرة واحدة عند تثبيت النسخة ثم تُعرض من المحفوظ فورًا بلا انتظار الشبكة. نسخة جديدة = اسم مخزن جديد، تُحمَّل كاملة ثم تُعرض.
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('sub-team-')&&x!==C&&x!==PINC).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
