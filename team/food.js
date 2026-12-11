@@ -41,6 +41,7 @@ const team=()=>col('op_team').filter(m=>m&&m.name).sort((a,b)=>String(a.name).lo
 function vFood(){
   const head=`<div class="rvhead"><h1>${t('fdTitle')}</h1></div>`;
   if(!S.pin||!S.me) return head+`<div class="card stack"><p>${t('loginNote')}</p><button class="btn" data-go="home">${t('loginTitle')}</button></div>`;
+  if(role()==='guest') return head+`<div class="card"><p>${t('notAllowed')}</p></div>`;   // حساب «بدون صلاحية» لا يفتح الصفحة ولو بالرابط المباشر (#food أو #asset=)
   if(!SVC8()) return head+`<div class="card"><p>${t('fdNeedSvc')}</p></div>`;
   const tabs=[['temp','therm','fdTemp'],['label','label','fdLabel']].concat(canBatch()?[['batch','flask','fdBatch']]:[],[['asset','wrench','fdAsset']],isBoss()?[['insp','shield','fdInsp']]:[]);
   if(!tabs.some(x=>x[0]===FD.tab)) FD.tab='temp';
@@ -183,7 +184,7 @@ function vInsp(){
 function actCard(){ const A=myActs(); if(!A.length) return ''; const td=today();
   return `<div class="card stack fdact"><h3>${ic('alert')} ${t('fdMyActs')}</h3>${A.map(a=>`<div class="mrow2"><div class="hd2"><b>${esc(a.tx||'')}</b><span class="tag ${a.due&&a.due<td?'dk':''}">${a.due?dfmt(a.due,{day:'numeric',month:'short'}):''}</span></div><small class="note">${esc(a.tname||'')} · ${esc(a.by||'')}</small>
     ${FD.act===a.id?`<textarea class="txt" rows="2" maxlength="300" id="fdAn2" placeholder="${t('fdActNote')}">${esc(FD.actNote)}</textarea>${picBox('act')}<div class="row"><button class="btn" data-fas="${esc(a.id)}">${t('fdActDone')}</button><button class="btn ghost" id="fdAx">${t('cancelWord')}</button></div>`:`<button class="mini" data-fao="${esc(a.id)}">${t('fdActDone')}</button>`}</div>`).join('')}</div>`; }
-function foodAlerts(){ if(!S.me||!SVC8()||DEMO.on) return []; const a=[], td=today();
+function foodAlerts(){ if(!S.me||role()==='guest'||!SVC8()||DEMO.on) return []; const a=[], td=today();
   const A=myActs(); if(A.length) a.push(['alert',t('fdAlMy',{n:A.length}),'food']);
   if(isBoss()){ const nx=col('op_asset').filter(x=>{ const n=nextSvc(x); return n&&n<=td; }); if(nx.length) a.push(['wrench',t('fdAlSvc',{n:nx.length}),'food']);
     const late=col('op_act').filter(x=>!x.done&&x.due&&x.due<td); if(late.length) a.push(['alert',t('fdAlLate',{n:late.length}),'food']);
